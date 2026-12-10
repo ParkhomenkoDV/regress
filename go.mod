@@ -1,6 +1,6 @@
 module regress
 
-go 1.26.0
+go 1.25
 
 require (
 	github.com/ParkhomenkoDV/progress v1.2.3
