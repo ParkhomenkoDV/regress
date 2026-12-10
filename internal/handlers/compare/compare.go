@@ -206,14 +206,14 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 		default:
 			if utils.IsMap(beforeVal) && utils.IsMap(afterVal) {
 				// Если оба значения - словари, сравниваем рекурсивно
-				beforeMap, _ := beforeVal.(map[string]interface{})
-				afterMap, _ := afterVal.(map[string]interface{})
+				beforeMap, _ := beforeVal.(map[string]any)
+				afterMap, _ := afterVal.(map[string]any)
 				nestedDiffs := findDifferences(beforeMap, afterMap, fullKey)
 				diffs = append(diffs, nestedDiffs...)
 			} else if utils.IsSlice(beforeVal) && utils.IsSlice(afterVal) {
 				// Если оба значения - срезы/массивы
-				beforeSlice, _ := beforeVal.([]interface{})
-				afterSlice, _ := afterVal.([]interface{})
+				beforeSlice, _ := beforeVal.([]any)
+				afterSlice, _ := afterVal.([]any)
 
 				// Проверяем, содержит ли срез только простые типы
 				if utils.IsSimpleSlice(beforeSlice) && utils.IsSimpleSlice(afterSlice) {
@@ -236,7 +236,7 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 					for i := 0; i < maxLen; i++ {
 						elementKey := fmt.Sprintf("%s[%d]", fullKey, i)
 
-						var beforeElem, afterElem interface{}
+						var beforeElem, afterElem any
 						var beforeElemExists, afterElemExists bool
 
 						if i < len(beforeSlice) {
@@ -264,14 +264,14 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 						} else if !utils.IsEqual(beforeElem, afterElem) {
 							// Рекурсивно сравниваем элементы если они сложные
 							if utils.IsMap(beforeElem) && utils.IsMap(afterElem) {
-								beforeMap, _ := beforeElem.(map[string]interface{})
-								afterMap, _ := afterElem.(map[string]interface{})
+								beforeMap, _ := beforeElem.(map[string]any)
+								afterMap, _ := afterElem.(map[string]any)
 								nestedDiffs := findDifferences(beforeMap, afterMap, elementKey)
 								diffs = append(diffs, nestedDiffs...)
 							} else if utils.IsSlice(beforeElem) && utils.IsSlice(afterElem) {
 								// Для вложенных срезов тоже рекурсивно сравниваем
-								beforeMap := map[string]interface{}{"": beforeElem}
-								afterMap := map[string]interface{}{"": afterElem}
+								beforeMap := map[string]any{"": beforeElem}
+								afterMap := map[string]any{"": afterElem}
 								nestedDiffs := findDifferences(beforeMap, afterMap, elementKey)
 								diffs = append(diffs, nestedDiffs...)
 							} else {
