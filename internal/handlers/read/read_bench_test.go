@@ -11,7 +11,7 @@ import (
 func BenchmarkJSONFiles(b *testing.B) {
 	tmpDir := b.TempDir()
 	// Создаём 1000 файлов, из которых половина .json
-	for i := 0; i < 1000; i++ {
+	for i := range 1_000 {
 		ext := ".json"
 		if i%2 == 0 {
 			ext = ".txt"
