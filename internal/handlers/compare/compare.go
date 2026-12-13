@@ -59,7 +59,7 @@ func JSONs(ctx context.Context, filesBefore, filesAfter map[string]string, worke
 	results := make(chan result, len(allFiles)) // канал результатов
 
 	// Запускаем рабочих
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		wg.Go(func() {
 			work(i,
 				ctx, bar,
