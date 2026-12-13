@@ -2,6 +2,10 @@
 
 Пакет `progress` предоставляет прогресс-бар с периодическим обновлением для Go-приложений.
 
+## Requirements
+
+Go 1.25 или выше
+
 ## Install
 
 ```bash
@@ -14,13 +18,13 @@ go get github.com/ParkhomenkoDV/progress
 
 | Поле         | Тип             | Описание                                                |
 |--------------|-----------------|---------------------------------------------------------|
-| `Interval`   | `time.Duration` | Частота обновления.                                     |
-| `Description`| `string`        | Текст, выводимый перед прогресс-баром.                  |
-| `Length`     | `uint8`         | Длина шкалы в символах (0 – не отображать).             |
-| `Total`      | `uint64`        | Общее количество единиц работы (0 – неизвестно).        |
-| `ShowETA`    | `bool`          | Показывать оценочное время до завершения.               |
-| `ShowSpeed`  | `bool`          | Показывать скорость обработки (шт/с).                   |
-| `Leave`      | `bool`          | Оставить прогресс полсе завершения.                     |
+| `interval`   | `time.Duration` | Частота обновления.                                     |
+| `description`| `string`        | Текст, выводимый перед прогресс-баром.                  |
+| `length`     | `uint8`         | Длина шкалы в символах (0 – не отображать).             |
+| `total`      | `uint64`        | Общее количество единиц работы (0 – неизвестно).        |
+| `showETA`    | `bool`          | Показывать оценочное время до завершения.               |
+| `showSpeed`  | `bool`          | Показывать скорость обработки (шт/с).                   |
+| `leave`      | `bool`          | Оставить прогресс полсе завершения.                     |
 
 ### Auto
 ```go
@@ -28,7 +32,6 @@ package main
 
 import (
     "context"
-    "sync/atomic"
     "time"
     
     "github.com/ParkhomenkoDV/progress"
@@ -58,7 +61,6 @@ package main
 
 import (
     "context"
-    "sync/atomic"
     "time"
     
     "github.com/ParkhomenkoDV/progress"
@@ -109,10 +111,10 @@ goos: darwin
 goarch: arm64
 pkg: github.com/ParkhomenkoDV/progress
 cpu: Apple M4
-BenchmarkAdd-10                 40353370                33.38 ns/op            0 B/op          0 allocs/op
-BenchmarkAddError-10            34805770                35.08 ns/op            0 B/op          0 allocs/op
-BenchmarkGetLoad-10             42778970                26.70 ns/op           64 B/op          1 allocs/op
-BenchmarkFormatDuration-10       9809126               122.1 ns/op            48 B/op          6 allocs/op
+BenchmarkAdd-10                 37953714                37.83 ns/op            0 B/op          0 allocs/op
+BenchmarkAddError-10            34291021                38.46 ns/op            0 B/op          0 allocs/op
+BenchmarkGetLoad-10             47274726                23.99 ns/op           64 B/op          1 allocs/op
+BenchmarkFormatDuration-10       9480038               124.0 ns/op            48 B/op          6 allocs/op
 ```
 
 ## License
