@@ -22,8 +22,7 @@ func BenchmarkJSONFiles(b *testing.B) {
 		}
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_, _ = JSONFiles(tmpDir)
 	}
 }
@@ -45,8 +44,7 @@ func BenchmarkJSON(b *testing.B) {
 	filePath := filepath.Join(tempDir, "test.json")
 	os.WriteFile(filePath, data, 0644)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		JSON(filePath)
 	}
 }
