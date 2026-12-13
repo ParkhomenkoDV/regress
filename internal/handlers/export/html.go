@@ -25,16 +25,16 @@ type Missing struct {
 type FieldSummary struct {
 	Field      string
 	Action     action
-	Changes    uint64
 	DetailLink string
+	Changes    uint64
 }
 
 // FieldFileInfo описывает изменение одного поля в одном файле
 type FieldFileInfo struct {
-	FileName string
-	Action   action // "change", "add", "del"
 	Before   any
 	After    any
+	FileName string
+	Action   action
 }
 
 // FieldDetail используется для страницы конкретного поля
@@ -45,10 +45,10 @@ type FieldDetail struct {
 
 // Report — данные для главной страницы
 type Report struct {
-	TotalFiles   uint
-	ChangedFiles uint
 	Missings     []Missing
 	Fields       []FieldSummary
+	TotalFiles   uint
+	ChangedFiles uint
 }
 
 // HTML создаёт папку с HTML-отчётами о регрессе

@@ -13,8 +13,9 @@ import (
 func BenchmarkJSONs(b *testing.B) {
 	// Подготовка тестовых данных
 	testCases := []struct {
-		name          string
-		before, after storage.DB
+		before storage.DB
+		after  storage.DB
+		name   string
 	}{
 		{
 			name: "simple",
@@ -34,33 +35,33 @@ func BenchmarkJSONs(b *testing.B) {
 		{
 			name: "nested",
 			before: storage.DB{
-				"user": map[string]interface{}{
+				"user": map[string]any{
 					"name": "John",
 					"age":  30,
-					"address": map[string]interface{}{
+					"address": map[string]any{
 						"city":    "Moscow",
 						"street":  "Tverskaya",
 						"zipcode": "123456",
 					},
 				},
-				"items": []interface{}{
-					map[string]interface{}{"id": 1, "name": "item1"},
-					map[string]interface{}{"id": 2, "name": "item2"},
+				"items": []any{
+					map[string]any{"id": 1, "name": "item1"},
+					map[string]any{"id": 2, "name": "item2"},
 				},
 			},
 			after: storage.DB{
-				"user": map[string]interface{}{
+				"user": map[string]any{
 					"name": "John",
 					"age":  31,
-					"address": map[string]interface{}{
+					"address": map[string]any{
 						"city":    "Moscow",
 						"street":  "Tverskaya",
 						"zipcode": "123457",
 					},
 				},
-				"items": []interface{}{
-					map[string]interface{}{"id": 1, "name": "item1"},
-					map[string]interface{}{"id": 2, "name": "item2_modified"},
+				"items": []any{
+					map[string]any{"id": 1, "name": "item1"},
+					map[string]any{"id": 2, "name": "item2_modified"},
 				},
 			},
 		},
@@ -75,8 +76,8 @@ func BenchmarkJSONs(b *testing.B) {
 		},
 		{
 			name:   "identical",
-			before: storage.DB{"key": "value", "nested": map[string]interface{}{"a": 1}},
-			after:  storage.DB{"key": "value", "nested": map[string]interface{}{"a": 1}},
+			before: storage.DB{"key": "value", "nested": map[string]any{"a": 1}},
+			after:  storage.DB{"key": "value", "nested": map[string]any{"a": 1}},
 		},
 		{
 			name:   "empty",
@@ -153,8 +154,8 @@ func BenchmarkJSONs(b *testing.B) {
 }
 
 // Вспомогательная функция для генерации большого среза
-func generateLargeSlice(size int) []interface{} {
-	slice := make([]interface{}, size)
+func generateLargeSlice(size int) []any {
+	slice := make([]any, size)
 	for i := 0; i < size; i++ {
 		slice[i] = i
 	}
@@ -165,18 +166,18 @@ func BenchmarkFindDifferences(b *testing.B) {
 	// Тестовые данные
 
 	equal := storage.DB{
-		"user": map[string]interface{}{
+		"user": map[string]any{
 			"name": "John",
 			"age":  31, // Изменение
-			"address": map[string]interface{}{
+			"address": map[string]any{
 				"city":    "Moscow",
 				"street":  "Tverskaya", // Без изменений
 				"zipcode": "123457",    // Изменение
 			},
 		},
-		"items": []interface{}{
-			map[string]interface{}{"id": 1, "name": "item1"},
-			map[string]interface{}{"id": 2, "name": "item2_modified"}, // Изменение
+		"items": []any{
+			map[string]any{"id": 1, "name": "item1"},
+			map[string]any{"id": 2, "name": "item2_modified"}, // Изменение
 		},
 	}
 
@@ -188,8 +189,9 @@ func BenchmarkFindDifferences(b *testing.B) {
 	}
 
 	tests := []struct {
-		name          string
-		before, after storage.DB
+		before storage.DB
+		after  storage.DB
+		name   string
 	}{
 		{
 			name: "simple",
@@ -209,33 +211,33 @@ func BenchmarkFindDifferences(b *testing.B) {
 		{
 			name: "nested",
 			before: storage.DB{
-				"user": map[string]interface{}{
+				"user": map[string]any{
 					"name": "John",
 					"age":  30,
-					"address": map[string]interface{}{
+					"address": map[string]any{
 						"city":    "Moscow",
 						"street":  "Tverskaya",
 						"zipcode": "123456",
 					},
 				},
-				"items": []interface{}{
-					map[string]interface{}{"id": 1, "name": "item1"},
-					map[string]interface{}{"id": 2, "name": "item2"},
+				"items": []any{
+					map[string]any{"id": 1, "name": "item1"},
+					map[string]any{"id": 2, "name": "item2"},
 				},
 			},
 			after: storage.DB{
-				"user": map[string]interface{}{
+				"user": map[string]any{
 					"name": "John",
 					"age":  31, // Изменение
-					"address": map[string]interface{}{
+					"address": map[string]any{
 						"city":    "Moscow",
 						"street":  "Tverskaya", // Без изменений
 						"zipcode": "123457",    // Изменение
 					},
 				},
-				"items": []interface{}{
-					map[string]interface{}{"id": 1, "name": "item1"},
-					map[string]interface{}{"id": 2, "name": "item2_modified"}, // Изменение
+				"items": []any{
+					map[string]any{"id": 1, "name": "item1"},
+					map[string]any{"id": 2, "name": "item2_modified"}, // Изменение
 				},
 			},
 		},

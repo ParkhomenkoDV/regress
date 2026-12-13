@@ -7,17 +7,17 @@ import (
 )
 
 func BenchmarkIsMap(b *testing.B) {
-	m := map[string]interface{}{"key": "value"}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	m := map[string]any{"key": "value"}
+
+	for b.Loop() {
 		utils.IsMap(m)
 	}
 }
 
 func BenchmarkIsSlice(b *testing.B) {
-	slice := []interface{}{1, 2, 3, "test"}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	slice := []any{1, 2, 3, "test"}
+
+	for b.Loop() {
 		utils.IsSlice(slice)
 	}
 }
@@ -25,12 +25,12 @@ func BenchmarkIsSlice(b *testing.B) {
 func BenchmarkIsSimpleSlice(b *testing.B) {
 	testCases := []struct {
 		name  string
-		slice []interface{}
+		slice []any
 	}{
-		{"simple_int", []interface{}{1, 2, 3, 4}},
-		{"simple_string", []interface{}{"a", "b", "c"}},
-		{"mixed", []interface{}{1, "test", map[string]interface{}{"key": "value"}}},
-		{"large_simple", make([]interface{}, 1000)},
+		{"simple_int", []any{1, 2, 3, 4}},
+		{"simple_string", []any{"a", "b", "c"}},
+		{"mixed", []any{1, "test", map[string]any{"key": "value"}}},
+		{"large_simple", make([]any, 1000)},
 	}
 
 	for _, tc := range testCases {
@@ -44,17 +44,18 @@ func BenchmarkIsSimpleSlice(b *testing.B) {
 
 func BenchmarkIsEqual(b *testing.B) {
 	testCases := []struct {
+		a    any
+		b    any
 		name string
-		a, b interface{}
 	}{
-		{"int_equal", 42, 42},
-		{"int_not_equal", 42, 43},
-		{"string_equal", "hello", "hello"},
-		{"string_not_equal", "hello", "world"},
-		{"slice_equal", []interface{}{1, 2, 3}, []interface{}{1, 2, 3}},
-		{"slice_not_equal", []interface{}{1, 2, 3}, []interface{}{1, 2, 4}},
-		{"map_equal", map[string]interface{}{"key": "value"}, map[string]interface{}{"key": "value"}},
-		{"map_not_equal", map[string]interface{}{"key": "value"}, map[string]interface{}{"key": "value2"}},
+		{42, 42, "int_equal"},
+		{42, 43, "int_not_equal"},
+		{"hello", "hello", "string_equal"},
+		{"hello", "world", "string_not_equal"},
+		{[]any{1, 2, 3}, []any{1, 2, 3}, "slice_equal"},
+		{[]any{1, 2, 3}, []any{1, 2, 4}, "slice_not_equal"},
+		{map[string]any{"key": "value"}, map[string]any{"key": "value"}, "map_equal"},
+		{map[string]any{"key": "value"}, map[string]any{"key": "value2"}, "map_not_equal"},
 	}
 
 	for _, tc := range testCases {
@@ -67,10 +68,10 @@ func BenchmarkIsEqual(b *testing.B) {
 }
 
 func BenchmarkIsEqualSimpleSlices(b *testing.B) {
-	small1 := []interface{}{1, 2, 3}
-	small2 := []interface{}{1, 2, 4}
-	large1 := make([]interface{}, 1000)
-	large2 := make([]interface{}, 1000)
+	small1 := []any{1, 2, 3}
+	small2 := []any{1, 2, 4}
+	large1 := make([]any, 1000)
+	large2 := make([]any, 1000)
 	for i := 0; i < 1000; i++ {
 		large1[i] = i
 		large2[i] = i

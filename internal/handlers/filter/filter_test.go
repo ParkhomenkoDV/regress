@@ -9,8 +9,8 @@ func TestDiff(t *testing.T) {
 	tests := []struct {
 		name          string
 		comparisons   []shared.Comparison
-		wantCount     int      // ожидаемое количество после фильтрации
-		wantFileNames []string // для проверки конкретных имён
+		wantFileNames []string
+		wantCount     int
 	}{
 		{
 			name:          "empty",

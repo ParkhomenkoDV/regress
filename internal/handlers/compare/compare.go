@@ -20,9 +20,9 @@ type task struct {
 }
 
 type result struct {
+	err               error `doc:"Ошибка"`
 	shared.Comparison `doc:"Сравнение"`
 	duration          time.Duration `doc:"Время обработки"`
-	err               error         `doc:"Ошибка"`
 }
 
 func JSONs(ctx context.Context, filesBefore, filesAfter map[string]string, workers int) []shared.Comparison {
