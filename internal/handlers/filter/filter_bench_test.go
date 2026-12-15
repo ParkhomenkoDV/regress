@@ -9,7 +9,7 @@ func BenchmarkDiff(b *testing.B) {
 	// Создаём слайс из 1000 сравнений, половина с изменениями, половина без, и часть с пропущенными файлами
 	const size = 1000
 	comparisons := make([]shared.Comparison, size)
-	for i := 0; i < size; i++ {
+	for i := range size {
 		existsBoth := i%3 != 0 // некоторые отсутствуют
 		hasDiff := i%2 == 0
 		var diffs []shared.Difference
@@ -24,8 +24,7 @@ func BenchmarkDiff(b *testing.B) {
 		}
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = Diff(comparisons)
 	}
 }
