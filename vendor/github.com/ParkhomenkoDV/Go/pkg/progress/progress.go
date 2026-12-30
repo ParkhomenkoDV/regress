@@ -1,3 +1,10 @@
+// package progress выводит прогресс в одну перетирающуюся строку.
+//
+// Бар создается в New,
+// счет ведется через Add и AddError,
+// отрисовка через Show (блокирующий вызов) или Start (в горутине).
+//
+// Один Бар рассчитан на один поток вывода!
 package progress
 
 import (
@@ -16,6 +23,7 @@ const (
 	minInterval = 5 * time.Millisecond
 )
 
+// Bar - индикатор прогресса выполения какой-либо работы.
 type Bar struct {
 	description string
 	interval    time.Duration
@@ -75,6 +83,10 @@ func (b *Bar) Start(ctx context.Context) (stop func()) {
 
 // Show запускает периодический вывод прогресса выполнения.
 func (b *Bar) Show(ctx context.Context) {
+	if ctx.Err() != nil {
+		return
+	}
+
 	ticker := time.NewTicker(b.interval)
 	defer ticker.Stop()
 
@@ -93,21 +105,23 @@ func (b *Bar) Show(ctx context.Context) {
 	}()
 
 	// Выводим прогресс
+	fmt.Fprint(os.Stdout, b.format(prevDone, b.errs.Load(), prevDone, 0)) // первая отрисовка до ticker
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			fmt.Fprint(os.Stdout, b.format(b.done.Load(), b.errs.Load(), prevDone, time.Since(prevTime)))
-			// обновляем предыдущие значения после вывода
-			prevDone = b.done.Load()
+			done := b.done.Load()
+			elapsed := time.Since(prevTime)
+			fmt.Fprint(os.Stdout, b.format(done, b.errs.Load(), prevDone, elapsed))
+			prevDone = done
 			prevTime = time.Now()
 		}
 	}
 }
 
 // format форматирует строку прогресса по единому снимку счетчиков.
-func (b *Bar) format(done, err, prevDone uint64, elapsed time.Duration) string {
+func (b *Bar) format(done, errs, prevDone uint64, elapsed time.Duration) string {
 	// Очищаем текущую строку перед выводом, чтобы избежать артефактов.
 	var line string = fmt.Sprintf(clearLine+"%s ", b.description)
 
@@ -118,12 +132,12 @@ func (b *Bar) format(done, err, prevDone uint64, elapsed time.Duration) string {
 	}
 
 	// Счётчик ошибок
-	if err != 0 {
-		line += fmt.Sprintf("❌ %d ", err)
+	if errs != 0 {
+		line += fmt.Sprintf("❌ %d ", errs)
 	}
 
 	rate := float64(done-prevDone) / elapsed.Seconds()
-	if elapsed < 0 || done <= prevDone || rate <= 0 { // время вспять, отсутсвие прогресса, деление на 0 дает неверное ETA
+	if done <= prevDone { // отсутствие прогресса
 		return line
 	}
 
@@ -150,16 +164,13 @@ func (b *Bar) getLoad(done uint64) string {
 	if done < b.total {
 		filled = done * uint64(b.length) / b.total
 	}
+
 	return "|" + strings.Repeat("-", int(filled)) + strings.Repeat(" ", int(length-filled)) + "|"
 }
 
 // formatDuration форматирует длительность в удобочитаемый вид.
 func formatDuration(dur time.Duration) string {
 	totalSec := int64(dur.Round(time.Second) / time.Second)
-	neg := totalSec < 0
-	if neg {
-		totalSec = -totalSec
-	}
 
 	var (
 		h = totalSec / 3600        // часы
@@ -167,11 +178,8 @@ func formatDuration(dur time.Duration) string {
 		s = totalSec % 60          // секунды
 	)
 
-	// Буфер достаточного размера: знак + до 10 цифр часов + 'h' + 2 цифры минут + 'm' + 2 цифры секунд + 's' = 18
+	// Буфер достаточного размера: до 10 цифр часов + 'h' + 2 цифры минут + 'm' + 2 цифры секунд + 's' = 18
 	buf := make([]byte, 0, 20)
-	if neg {
-		buf = append(buf, '-')
-	}
 	buf = strconv.AppendInt(buf, h, 10)
 	buf = append(buf, 'h')
 	buf = strconv.AppendInt(buf, m, 10)

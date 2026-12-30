@@ -12,7 +12,7 @@ import (
 
 	"regress/internal/shared"
 
-	"github.com/ParkhomenkoDV/progress"
+	"github.com/ParkhomenkoDV/Go/pkg/progress"
 )
 
 // Missing описывает отсутствующий файл

@@ -6,15 +6,16 @@ import (
 	"os"
 	"os/signal"
 	"path"
+	"strings"
+	"syscall"
+	"time"
+
 	"regress/internal/config"
 	"regress/internal/handlers/compare"
 	"regress/internal/handlers/export"
 	"regress/internal/handlers/filter"
 	"regress/internal/handlers/read"
 	"regress/internal/shared"
-	"strings"
-	"syscall"
-	"time"
 )
 
 func main() {

@@ -3,7 +3,7 @@ module regress
 go 1.26.0
 
 require (
-	github.com/ParkhomenkoDV/progress v1.2.5
+	github.com/ParkhomenkoDV/Go v1.2.3
 	github.com/goccy/go-json v0.12.0
 	github.com/xuri/excelize/v2 v2.11.1
 )

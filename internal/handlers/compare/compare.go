@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ParkhomenkoDV/progress"
+	"github.com/ParkhomenkoDV/Go/pkg/progress"
 )
 
 type task struct {

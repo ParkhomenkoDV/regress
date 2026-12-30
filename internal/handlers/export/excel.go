@@ -5,7 +5,7 @@ import (
 	"regress/internal/shared"
 	"time"
 
-	"github.com/ParkhomenkoDV/progress"
+	"github.com/ParkhomenkoDV/Go/pkg/progress"
 	excel "github.com/xuri/excelize/v2"
 )
 
