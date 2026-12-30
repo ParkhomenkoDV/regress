@@ -102,22 +102,22 @@ goos: darwin
 goarch: arm64
 pkg: regress/internal/utils
 cpu: Apple M4
-BenchmarkIsMap-10                       678440913                1.625 ns/op           0 B/op          0 allocs/op
-BenchmarkIsSlice-10                     744625128                1.618 ns/op           0 B/op          0 allocs/op
-BenchmarkIsSimpleSlice/simple_int-10            434194767                2.795 ns/op           0 B/op          0 allocs/op
-BenchmarkIsSimpleSlice/simple_string-10         588958861                2.017 ns/op           0 B/op          0 allocs/op
-BenchmarkIsSimpleSlice/mixed-10                 565060431                1.885 ns/op           0 B/op          0 allocs/op
-BenchmarkIsSimpleSlice/large_simple-10           2524308               477.8 ns/op             0 B/op          0 allocs/op
-BenchmarkIsEqual/int_equal-10                   21394076                54.75 ns/op            4 B/op          2 allocs/op
-BenchmarkIsEqual/int_not_equal-10               21573211                56.09 ns/op            4 B/op          2 allocs/op
-BenchmarkIsEqual/string_equal-10                403155531                2.980 ns/op           0 B/op          0 allocs/op
-BenchmarkIsEqual/string_not_equal-10            347653099                3.479 ns/op           0 B/op          0 allocs/op
-BenchmarkIsEqual/slice_equal-10                  8748204               138.0 ns/op             0 B/op          0 allocs/op
-BenchmarkIsEqual/slice_not_equal-10              8616356               139.1 ns/op             0 B/op          0 allocs/op
-BenchmarkIsEqual/map_equal-10                   33097182                36.45 ns/op            0 B/op          0 allocs/op
-BenchmarkIsEqual/map_not_equal-10               37588293                31.20 ns/op            0 B/op          0 allocs/op
-BenchmarkIsEqualSimpleSlices/small_equal-10     216968878                5.621 ns/op           0 B/op          0 allocs/op
-BenchmarkIsEqualSimpleSlices/small_not_equal-10                 204927640                5.853 ns/op           0 B/op          0 allocs/op
-BenchmarkIsEqualSimpleSlices/large_equal-10                       777178              1541 ns/op               0 B/op          0 allocs/op
-BenchmarkIsEqualSimpleSlices/large_not_equal-10                  1341190               892.4 ns/op             0 B/op          0 allocs/op
+BenchmarkIsMap-10                       671186923                1.630 ns/op           0 B/op          0 allocs/op
+BenchmarkIsSlice-10                     745092091                1.605 ns/op           0 B/op          0 allocs/op
+BenchmarkIsSimpleSlice/simple_int-10            442388702                2.744 ns/op           0 B/op          0 allocs/op
+BenchmarkIsSimpleSlice/simple_string-10         580218186                2.067 ns/op           0 B/op          0 allocs/op
+BenchmarkIsSimpleSlice/mixed-10                 644233330                1.881 ns/op           0 B/op          0 allocs/op
+BenchmarkIsSimpleSlice/large_simple-10           2521489               467.0 ns/op             0 B/op          0 allocs/op
+BenchmarkIsEqual/int_equal-10                   401270968                2.992 ns/op           0 B/op          0 allocs/op
+BenchmarkIsEqual/int_not_equal-10               401805781                2.994 ns/op           0 B/op          0 allocs/op
+BenchmarkIsEqual/string_equal-10                409437650                2.944 ns/op           0 B/op          0 allocs/op
+BenchmarkIsEqual/string_not_equal-10            354121363                3.444 ns/op           0 B/op          0 allocs/op
+BenchmarkIsEqual/slice_equal-10                 92685262                12.73 ns/op            0 B/op          0 allocs/op
+BenchmarkIsEqual/slice_not_equal-10             100000000               11.88 ns/op            0 B/op          0 allocs/op
+BenchmarkIsEqual/map_equal-10                   32100938                35.59 ns/op            0 B/op          0 allocs/op
+BenchmarkIsEqual/map_not_equal-10               37470092                31.48 ns/op            0 B/op          0 allocs/op
+BenchmarkIsEqualSimpleSlices/small_equal-10     218940463                5.492 ns/op           0 B/op          0 allocs/op
+BenchmarkIsEqualSimpleSlices/small_not_equal-10                 214118052                5.999 ns/op           0 B/op          0 allocs/op
+BenchmarkIsEqualSimpleSlices/large_equal-10                       791358              1505 ns/op               0 B/op          0 allocs/op
+BenchmarkIsEqualSimpleSlices/large_not_equal-10                  1357394               885.2 ns/op             0 B/op          0 allocs/op
 ```

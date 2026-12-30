@@ -1,9 +1,5 @@
 package utils
 
-import (
-	"fmt"
-)
-
 // IsMap проверяет, является ли значение картой
 func IsMap(v any) bool {
 	_, ok := v.(map[string]any)
@@ -78,7 +74,7 @@ func IsEqual(a, b any) bool {
 		switch b.(type) {
 		case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, float32, float64:
 			// Для чисел используем форматирование в строку для сравнения
-			return fmt.Sprintf("%v", a) == fmt.Sprintf("%v", b)
+			return isNumbersEqual(a, b) // fmt.Sprintf("%v", a) == fmt.Sprintf("%v", b)
 		default:
 			return false
 		}
@@ -110,5 +106,361 @@ func IsEqual(a, b any) bool {
 		return false
 	default: // Для остальных типов используем строгое сравнение
 		return a == b
+	}
+}
+
+// isNumbersEqual сравнивает два числа любого численного типа.
+func isNumbersEqual(a, b any) bool {
+	switch aVal := a.(type) {
+	case int:
+		switch bVal := b.(type) {
+		case int:
+			return aVal == bVal
+		case int8:
+			return int64(aVal) == int64(bVal)
+		case int16:
+			return int64(aVal) == int64(bVal)
+		case int32:
+			return int64(aVal) == int64(bVal)
+		case int64:
+			return int64(aVal) == bVal
+		case uint:
+			return uint64(aVal) == uint64(bVal)
+		case uint8:
+			return uint64(aVal) == uint64(bVal)
+		case uint16:
+			return uint64(aVal) == uint64(bVal)
+		case uint32:
+			return uint64(aVal) == uint64(bVal)
+		case uint64:
+			return aVal >= 0 && uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case int8:
+		switch bVal := b.(type) {
+		case int:
+			return int64(aVal) == int64(bVal)
+		case int8:
+			return aVal == bVal
+		case int16:
+			return int64(aVal) == int64(bVal)
+		case int32:
+			return int64(aVal) == int64(bVal)
+		case int64:
+			return int64(aVal) == bVal
+		case uint:
+			return aVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint8:
+			return uint64(aVal) == uint64(bVal)
+		case uint16:
+			return uint64(aVal) == uint64(bVal)
+		case uint32:
+			return uint64(aVal) == uint64(bVal)
+		case uint64:
+			return aVal >= 0 && uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case int16:
+		switch bVal := b.(type) {
+		case int:
+			return int64(aVal) == int64(bVal)
+		case int8:
+			return int64(aVal) == int64(bVal)
+		case int16:
+			return aVal == bVal
+		case int32:
+			return int64(aVal) == int64(bVal)
+		case int64:
+			return int64(aVal) == bVal
+		case uint:
+			return aVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint8:
+			return uint64(aVal) == uint64(bVal)
+		case uint16:
+			return uint64(aVal) == uint64(bVal)
+		case uint32:
+			return uint64(aVal) == uint64(bVal)
+		case uint64:
+			return aVal >= 0 && uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case int32:
+		switch bVal := b.(type) {
+		case int:
+			return int64(aVal) == int64(bVal)
+		case int8:
+			return int64(aVal) == int64(bVal)
+		case int16:
+			return int64(aVal) == int64(bVal)
+		case int32:
+			return aVal == bVal
+		case int64:
+			return int64(aVal) == bVal
+		case uint:
+			return aVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint8:
+			return uint64(aVal) == uint64(bVal)
+		case uint16:
+			return uint64(aVal) == uint64(bVal)
+		case uint32:
+			return uint64(aVal) == uint64(bVal)
+		case uint64:
+			return aVal >= 0 && uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case int64:
+		switch bVal := b.(type) {
+		case int:
+			return aVal == int64(bVal)
+		case int8:
+			return aVal == int64(bVal)
+		case int16:
+			return aVal == int64(bVal)
+		case int32:
+			return aVal == int64(bVal)
+		case int64:
+			return aVal == bVal
+		case uint:
+			return aVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint8:
+			return aVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint16:
+			return aVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint32:
+			return aVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint64:
+			return aVal >= 0 && uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case uint:
+		switch bVal := b.(type) {
+		case int:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int8:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int16:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int32:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int64:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint:
+			return aVal == uint(bVal)
+		case uint8:
+			return uint64(aVal) == uint64(bVal)
+		case uint16:
+			return uint64(aVal) == uint64(bVal)
+		case uint32:
+			return uint64(aVal) == uint64(bVal)
+		case uint64:
+			return uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case uint8:
+		switch bVal := b.(type) {
+		case int:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int8:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int16:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int32:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int64:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint:
+			return uint64(aVal) == uint64(bVal)
+		case uint8:
+			return aVal == bVal
+		case uint16:
+			return uint64(aVal) == uint64(bVal)
+		case uint32:
+			return uint64(aVal) == uint64(bVal)
+		case uint64:
+			return uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case uint16:
+		switch bVal := b.(type) {
+		case int:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int8:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int16:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int32:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int64:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint:
+			return uint64(aVal) == uint64(bVal)
+		case uint8:
+			return uint64(aVal) == uint64(bVal)
+		case uint16:
+			return aVal == bVal
+		case uint32:
+			return uint64(aVal) == uint64(bVal)
+		case uint64:
+			return uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case uint32:
+		switch bVal := b.(type) {
+		case int:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int8:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int16:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int32:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case int64:
+			return bVal >= 0 && uint64(aVal) == uint64(bVal)
+		case uint:
+			return uint64(aVal) == uint64(bVal)
+		case uint8:
+			return uint64(aVal) == uint64(bVal)
+		case uint16:
+			return uint64(aVal) == uint64(bVal)
+		case uint32:
+			return aVal == bVal
+		case uint64:
+			return uint64(aVal) == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case uint64:
+		switch bVal := b.(type) {
+		case int:
+			return bVal >= 0 && aVal == uint64(bVal)
+		case int8:
+			return bVal >= 0 && aVal == uint64(bVal)
+		case int16:
+			return bVal >= 0 && aVal == uint64(bVal)
+		case int32:
+			return bVal >= 0 && aVal == uint64(bVal)
+		case int64:
+			return bVal >= 0 && aVal == uint64(bVal)
+		case uint:
+			return aVal == uint64(bVal)
+		case uint8:
+			return aVal == uint64(bVal)
+		case uint16:
+			return aVal == uint64(bVal)
+		case uint32:
+			return aVal == uint64(bVal)
+		case uint64:
+			return aVal == bVal
+		case float32:
+			return float64(aVal) == float64(bVal)
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case float32:
+		switch bVal := b.(type) {
+		case int:
+			return float64(aVal) == float64(bVal)
+		case int8:
+			return float64(aVal) == float64(bVal)
+		case int16:
+			return float64(aVal) == float64(bVal)
+		case int32:
+			return float64(aVal) == float64(bVal)
+		case int64:
+			return float64(aVal) == float64(bVal)
+		case uint:
+			return float64(aVal) == float64(bVal)
+		case uint8:
+			return float64(aVal) == float64(bVal)
+		case uint16:
+			return float64(aVal) == float64(bVal)
+		case uint32:
+			return float64(aVal) == float64(bVal)
+		case uint64:
+			return float64(aVal) == float64(bVal)
+		case float32:
+			return aVal == bVal
+		case float64:
+			return float64(aVal) == bVal
+		default:
+			return false
+		}
+	case float64:
+		switch bVal := b.(type) {
+		case int:
+			return aVal == float64(bVal)
+		case int8:
+			return aVal == float64(bVal)
+		case int16:
+			return aVal == float64(bVal)
+		case int32:
+			return aVal == float64(bVal)
+		case int64:
+			return aVal == float64(bVal)
+		case uint:
+			return aVal == float64(bVal)
+		case uint8:
+			return aVal == float64(bVal)
+		case uint16:
+			return aVal == float64(bVal)
+		case uint32:
+			return aVal == float64(bVal)
+		case uint64:
+			return aVal == float64(bVal)
+		case float32:
+			return float64(bVal) == aVal
+		case float64:
+			return aVal == bVal
+		default:
+			return false
+		}
+	default:
+		return false
 	}
 }
