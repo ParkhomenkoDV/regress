@@ -47,16 +47,14 @@ func IsEqualSimpleSlices(a, b []any) (equal, simple bool) {
 		return false, true
 	}
 	for i := range a {
-		if a[i] != b[i] {
-			av, aSimple := isSimple(a[i])
-			bv, bSimple := isSimple(b[i])
-			if !aSimple || !bSimple {
-				simple = false
-				continue
-			}
-			if av != bv {
-				return false, simple
-			}
+		av, aSimple := isSimple(a[i])
+		bv, bSimple := isSimple(b[i])
+		if !aSimple || !bSimple {
+			simple = false
+			continue
+		}
+		if av != bv {
+			return false, simple
 		}
 	}
 	return true, simple

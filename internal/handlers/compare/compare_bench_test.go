@@ -3,6 +3,7 @@ package compare
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regress/internal/storage"
@@ -127,22 +128,21 @@ func BenchmarkJSONs(b *testing.B) {
 
 	// Перенаправляем stdout в /dev/null, чтобы прогресс-бар и вывод статистики не мешали
 	// Сохраняем оригинальный stdout
-	oldStdout := os.Stdout
 	devNull, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
 	if err != nil {
-		b.Fatalf("failed to open /dev/null: %v", err)
+		b.Fatalf("failed to open %s: %v", os.DevNull, err)
 	}
+	defer devNull.Close()
+
+	oldStdout := os.Stdout
 	os.Stdout = devNull
-	defer func() {
-		os.Stdout = oldStdout
-		devNull.Close()
-	}()
+	defer func() { os.Stdout = oldStdout }()
 
 	ctx := context.Background()
 
 	// Запускаем бенчмарк для каждой комбинации количества воркеров
 	for _, workers := range workerCounts {
-		b.Run("workers_"+string(rune(workers+'0')), func(b *testing.B) {
+		b.Run(fmt.Sprintf("workers_%d", workers), func(b *testing.B) {
 			// Для точности измеряем только время выполнения JSONs
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {

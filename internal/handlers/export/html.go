@@ -54,6 +54,12 @@ type Report struct {
 	ChangedFiles uint
 }
 
+// task - задача для параллельного выполнения.
+type task struct {
+	field   string
+	records []FieldFileInfo
+}
+
 // HTML создаёт папку с HTML-отчётами о регрессе
 func HTML(comparisons []shared.Comparison, folderName string) error {
 	// Создаём папку для регресса
@@ -108,12 +114,6 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 
 	bar := progress.New(time.Second, "🧾 HTML:", 50, uint64(len(fieldMap)), true, true, false)
 	cancelBar := bar.Start(context.Background())
-
-	// Страницы полей пишем параллельно
-	type task struct {
-		field   string
-		records []FieldFileInfo
-	}
 
 	tasks := make(chan task)
 	fields := make([]FieldSummary, 0, len(fieldMap))

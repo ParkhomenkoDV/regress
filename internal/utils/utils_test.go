@@ -76,23 +76,37 @@ func TestIsSimpleSlice(t *testing.T) {
 
 func TestIsEqualSimpleSlices(t *testing.T) {
 	tests := []struct {
-		name string
-		a    []any
-		b    []any
-		want bool
+		name       string
+		a          []any
+		b          []any
+		wantEqual  bool
+		wantSimple bool
 	}{
-		{"оба nil", nil, nil, true},
-		{"оба пустые", []any{}, []any{}, true},
-		{"равные значения", []any{1, "a", true}, []any{1, "a", true}, true},
-		{"разная длина", []any{1, 2}, []any{1}, false},
-		{"разные значения", []any{1, "a"}, []any{2, "a"}, false},
-		{"разные типы (числа)", []any{1, 2}, []any{1.0, 2.0}, false}, // 1.0 != 1 (int vs float) – false, т.к. используется ==
-		{"nil vs пустой", nil, []any{}, false},
+		{name: "оба nil", a: nil, b: nil, wantEqual: true, wantSimple: true},
+		{name: "оба пустые", a: []any{}, b: []any{}, wantEqual: true, wantSimple: true},
+		{name: "равные значения", a: []any{1, "a", true}, b: []any{1, "a", true}, wantEqual: true, wantSimple: true},
+		// Числа разных типов сравниваются строгим ==, поэтому int(1) != int64(1).
+		{name: "числа разных типов", a: []any{1, 2}, b: []any{int64(1), float32(2)}, wantEqual: false, wantSimple: true},
+		{name: "разная длина", a: []any{1, 2}, b: []any{1}, wantEqual: false, wantSimple: true},
+		{name: "разные значения", a: []any{1, "a"}, b: []any{2, "a"}, wantEqual: false, wantSimple: true},
+		{name: "nil vs пустой", a: nil, b: []any{}, wantEqual: false, wantSimple: true},
+
+		// Вложенные map и slice — тип сложный, равенство по ним не определяется,
+		// но классификация simple остаётся корректной.
+		{name: "одинаковые map", a: []any{map[string]any{"k": 1}}, b: []any{map[string]any{"k": 1}}, wantEqual: true, wantSimple: false},
+		{name: "разные map", a: []any{map[string]any{"k": 1}}, b: []any{map[string]any{"k": 2}}, wantEqual: true, wantSimple: false},
+		{name: "slice из map", a: []any{[]any{1, 2}}, b: []any{[]any{1, 2}}, wantEqual: true, wantSimple: false},
+		{name: "смешанный: простое и map", a: []any{1, map[string]any{"k": 1}}, b: []any{1, map[string]any{"k": 2}}, wantEqual: true, wantSimple: false},
+		{name: "разная длина со сложным элементом", a: []any{1, map[string]any{"k": 1}}, b: []any{1}, wantEqual: false, wantSimple: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got, _ := IsEqualSimpleSlices(tt.a, tt.b); got != tt.want {
-				t.Errorf("IsEqualSimpleSlices(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.want)
+			equal, simple := IsEqualSimpleSlices(tt.a, tt.b)
+			if equal != tt.wantEqual {
+				t.Errorf("IsEqualSimpleSlices(%v, %v) equal = %v, want %v", tt.a, tt.b, equal, tt.wantEqual)
+			}
+			if simple != tt.wantSimple {
+				t.Errorf("IsEqualSimpleSlices(%v, %v) simple = %v, want %v", tt.a, tt.b, simple, tt.wantSimple)
 			}
 		})
 	}
