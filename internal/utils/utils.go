@@ -30,15 +30,7 @@ func IsSlice(v any) bool {
 // IsSimpleSlice проверяет, содержит ли срез только простые типы
 func IsSimpleSlice(slice []any) bool {
 	for _, v := range slice {
-		switch v.(type) {
-		case int, int8, int16, int32, int64,
-			uint, uint8, uint16, uint32, uint64,
-			float32, float64,
-			string,
-			bool,
-			nil:
-		// Простой тип - продолжаем проверку
-		default: // Нашли сложный тип
+		if _, simple := isSimple(v); !simple {
 			return false
 		}
 	}

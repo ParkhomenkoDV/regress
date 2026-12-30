@@ -1,13 +1,16 @@
 package export
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"html/template"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"regress/internal/shared"
@@ -93,35 +96,80 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 		}
 	}
 
+	// Шаблоны парсим один раз - они общие для всех страниц.
+	mainTpl, err := template.New("main").Parse(mainTemplate)
+	if err != nil {
+		return err
+	}
+	fieldTpl, err := template.New("field").Parse(fieldTemplate)
+	if err != nil {
+		return err
+	}
+
 	bar := progress.New(time.Second, "🧾 HTML:", 50, uint64(len(fieldMap)), true, true, false)
 	cancelBar := bar.Start(context.Background())
 
-	// Преобразуем в срез для главной страницы и генерируем файлы полей
-	fields := make([]FieldSummary, 0, len(fieldMap))
-	for field, records := range fieldMap {
-		// Определяем общий action для поля
-		action := aggregateAction(records)
-		// Сортируем записи по имени файла для стабильности
-		sort.Slice(records, func(i, j int) bool {
-			return records[i].FileName < records[j].FileName
-		})
-		// Сохраняем детали в отдельный HTML-файл внутри подпапки details
-		detailFileName := sanitizeFileName(field) + ".html"
-		detailPath := filepath.Join(detailsDir, detailFileName)
-		if err := writeFieldPage(detailPath, field, records); err != nil {
-			return fmt.Errorf("ошибка создания страницы для поля %s: %w", field, err)
-		}
-		// Добавляем запись для главной страницы, ссылка указывает на подпапку details
-		fields = append(fields, FieldSummary{
-			Field:      field,
-			Action:     action,
-			Changes:    uint64(len(records)),
-			DetailLink: "details/" + detailFileName, // относительный путь от regress.html
-		})
-		bar.Add(1)
+	// Страницы полей пишем параллельно
+	type task struct {
+		field   string
+		records []FieldFileInfo
 	}
 
+	tasks := make(chan task)
+	fields := make([]FieldSummary, 0, len(fieldMap))
+	errCh := make(chan error, 1)
+	var (
+		mu      sync.Mutex
+		wg, wgr sync.WaitGroup
+		workers = min(runtime.NumCPU(), len(fieldMap))
+	)
+
+	wgr.Go(func() {
+		for field, records := range fieldMap {
+			tasks <- task{field: field, records: records}
+		}
+		close(tasks)
+	})
+
+	for range workers {
+		wg.Go(func() {
+			for task := range tasks {
+				// Сортируем записи по имени файла для стабильности
+				sort.Slice(task.records, func(i, j int) bool {
+					return task.records[i].FileName < task.records[j].FileName
+				})
+				detailFileName := sanitizeFileName(task.field) + ".html"
+				detailPath := filepath.Join(detailsDir, detailFileName)
+				if err := writeFieldPage(fieldTpl, detailPath, task.field, task.records); err != nil {
+					select {
+					case errCh <- fmt.Errorf("ошибка создания страницы для поля %s: %w", task.field, err):
+					default:
+					}
+					bar.Add(1)
+					continue
+				}
+				mu.Lock()
+				// Добавляем запись для главной страницы, ссылка указывает на подпапку details
+				fields = append(fields, FieldSummary{
+					Field:      task.field,
+					Action:     aggregateAction(task.records),
+					Changes:    uint64(len(task.records)),
+					DetailLink: "details/" + detailFileName, // относительный путь от regress.html
+				})
+				mu.Unlock()
+				bar.Add(1)
+			}
+		})
+	}
+
+	wg.Wait()
 	cancelBar()
+
+	select {
+	case err := <-errCh:
+		return err
+	default:
+	}
 
 	// Сортируем поля по имени
 	sort.Slice(fields, func(i, j int) bool {
@@ -144,7 +192,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 		Fields:       fields,
 	}
 	mainPath := filepath.Join(folderName, "regress.html")
-	if err := writeMainPage(mainPath, data); err != nil {
+	if err := writeMainPage(mainTpl, mainPath, data); err != nil {
 		return fmt.Errorf("ошибка создания главной страницы: %w", err)
 	}
 
@@ -261,17 +309,18 @@ const mainTemplate = `
 </html>`
 
 // writeMainPage записывает главную страницу
-func writeMainPage(path string, data Report) error {
-	t, err := template.New("main").Parse(mainTemplate)
-	if err != nil {
-		return err
-	}
+func writeMainPage(t *template.Template, path string, data Report) error {
 	file, err := os.Create(path)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
-	return t.Execute(file, data)
+
+	w := bufio.NewWriter(file)
+	if err := t.Execute(w, data); err != nil {
+		return err
+	}
+	return w.Flush()
 }
 
 const fieldTemplate = `
@@ -314,16 +363,17 @@ const fieldTemplate = `
 </html>`
 
 // writeFieldPage записывает страницу для одного поля
-func writeFieldPage(path, field string, records []FieldFileInfo) error {
+func writeFieldPage(t *template.Template, path, field string, records []FieldFileInfo) error {
 	data := FieldDetail{Field: field, Records: records}
-	t, err := template.New("field").Parse(fieldTemplate)
-	if err != nil {
-		return err
-	}
 	file, err := os.Create(path)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
-	return t.Execute(file, data)
+
+	w := bufio.NewWriter(file)
+	if err := t.Execute(w, data); err != nil {
+		return err
+	}
+	return w.Flush()
 }

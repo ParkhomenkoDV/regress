@@ -215,16 +215,15 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 				afterSlice, _ := afterVal.([]any)
 
 				// Проверяем, содержит ли срез только простые типы
-				if utils.IsSimpleSlice(beforeSlice) && utils.IsSimpleSlice(afterSlice) {
-					// Если оба среза содержат только простые типы, сравниваем целиком
-					if equal, simple := utils.IsEqualSimpleSlices(beforeSlice, afterSlice); simple {
-						if !equal {
-							diffs = append(diffs, shared.Difference{
-								Field:  fullKey,
-								Before: beforeSlice,
-								After:  afterSlice,
-							})
-						}
+				equal, simple := utils.IsEqualSimpleSlices(beforeSlice, afterSlice)
+
+				if simple {
+					if !equal {
+						diffs = append(diffs, shared.Difference{
+							Field:  fullKey,
+							Before: beforeSlice,
+							After:  afterSlice,
+						})
 					}
 				} else {
 					// Если срезы содержат сложные типы, сравниваем поэлементно
