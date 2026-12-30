@@ -69,15 +69,15 @@ goos: darwin
 goarch: arm64
 pkg: regress/internal/handlers/compare
 cpu: Apple M4
-BenchmarkJSONs/workers_1-10         7407            161376 ns/op           89962 B/op       2239 allocs/op
-BenchmarkJSONs/workers_4-10        12646             93824 ns/op           95580 B/op       2248 allocs/op
-BenchmarkJSONs/workers_8-10        10000            101123 ns/op           96292 B/op       2257 allocs/op
-BenchmarkJSONs/workers_@-10        10000            103034 ns/op           97647 B/op       2273 allocs/op
-BenchmarkFindDifferences/simple-10               2832145               416.9 ns/op           208 B/op          3 allocs/op
-BenchmarkFindDifferences/nested-10                792595              1472 ns/op             872 B/op         19 allocs/op
-BenchmarkFindDifferences/large_slice-10           356478              3299 ns/op              48 B/op          1 allocs/op
-BenchmarkFindDifferences/identical-10            1000000              1178 ns/op             552 B/op         15 allocs/op
-BenchmarkFindDifferences/empty-10               73337493                16.04 ns/op            0 B/op          0 allocs/op
+BenchmarkJSONs/workers_1-10         7437            160281 ns/op           90433 B/op       2243 allocs/op
+BenchmarkJSONs/workers_4-10        12530             95816 ns/op           96039 B/op       2252 allocs/op
+BenchmarkJSONs/workers_8-10        10000            101043 ns/op           96758 B/op       2261 allocs/op
+BenchmarkJSONs/workers_@-10        10000            101935 ns/op           98197 B/op       2277 allocs/op
+BenchmarkFindDifferences/simple-10               4595670               257.7 ns/op           192 B/op          1 allocs/op
+BenchmarkFindDifferences/nested-10                922402              1230 ns/op             864 B/op         17 allocs/op
+BenchmarkFindDifferences/large_slice-10           357756              3360 ns/op              48 B/op          1 allocs/op
+BenchmarkFindDifferences/identical-10            1237515               979.5 ns/op           544 B/op         13 allocs/op
+BenchmarkFindDifferences/empty-10               75773121                15.87 ns/op            0 B/op          0 allocs/op
 ```
 
 ```

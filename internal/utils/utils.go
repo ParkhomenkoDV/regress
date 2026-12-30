@@ -1,5 +1,20 @@
 package utils
 
+// isSimple возвращает значение и флаг простоты типа.
+func isSimple(v any) (any, bool) {
+	switch v.(type) {
+	case int, int8, int16, int32, int64,
+		uint, uint8, uint16, uint32, uint64,
+		float32, float64,
+		string,
+		bool,
+		nil:
+		return v, true
+	default:
+		return nil, false
+	}
+}
+
 // IsMap проверяет, является ли значение картой
 func IsMap(v any) bool {
 	_, ok := v.(map[string]any)
@@ -30,23 +45,29 @@ func IsSimpleSlice(slice []any) bool {
 	return true
 }
 
-// IsEqualSimpleSlices сравнивает два среза простых типов
-func IsEqualSimpleSlices(a, b []any) bool {
-	if a == nil && b == nil {
-		return true
-	}
+// IsEqualSimpleSlices за один проход определяет, состоят ли оба среза из простых типов и равне ли один другому.
+func IsEqualSimpleSlices(a, b []any) (equal, simple bool) {
 	if a == nil || b == nil {
-		return false
+		return a == nil && b == nil, true
 	}
+	simple = true
 	if len(a) != len(b) {
-		return false
+		return false, true
 	}
 	for i := range a {
 		if a[i] != b[i] {
-			return false
+			av, aSimple := isSimple(a[i])
+			bv, bSimple := isSimple(b[i])
+			if !aSimple || !bSimple {
+				simple = false
+				continue
+			}
+			if av != bv {
+				return false, simple
+			}
 		}
 	}
-	return true
+	return true, simple
 }
 
 // IsEqual проверяет равенство двух значений без использования reflect.DeepEqual

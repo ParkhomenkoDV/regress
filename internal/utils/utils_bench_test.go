@@ -72,7 +72,7 @@ func BenchmarkIsEqualSimpleSlices(b *testing.B) {
 	small2 := []any{1, 2, 4}
 	large1 := make([]any, 1000)
 	large2 := make([]any, 1000)
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		large1[i] = i
 		large2[i] = i
 	}

@@ -91,7 +91,7 @@ func TestIsEqualSimpleSlices(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := IsEqualSimpleSlices(tt.a, tt.b); got != tt.want {
+			if got, _ := IsEqualSimpleSlices(tt.a, tt.b); got != tt.want {
 				t.Errorf("IsEqualSimpleSlices(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.want)
 			}
 		})

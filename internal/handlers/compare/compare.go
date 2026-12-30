@@ -59,9 +59,9 @@ func JSONs(ctx context.Context, filesBefore, filesAfter map[string]string, worke
 	results := make(chan result, len(allFiles)) // канал результатов
 
 	// Запускаем рабочих
-	for i := range workers {
+	for range workers {
 		wg.Go(func() {
-			work(i,
+			work(
 				ctx, bar,
 				tasks, results)
 		})
@@ -99,7 +99,6 @@ func JSONs(ctx context.Context, filesBefore, filesAfter map[string]string, worke
 }
 
 func work(
-	i int,
 	ctx context.Context,
 	bar *progress.Bar,
 	tasks <-chan task, results chan<- result,
@@ -218,12 +217,14 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 				// Проверяем, содержит ли срез только простые типы
 				if utils.IsSimpleSlice(beforeSlice) && utils.IsSimpleSlice(afterSlice) {
 					// Если оба среза содержат только простые типы, сравниваем целиком
-					if !utils.IsEqualSimpleSlices(beforeSlice, afterSlice) {
-						diffs = append(diffs, shared.Difference{
-							Field:  fullKey,
-							Before: beforeSlice,
-							After:  afterSlice,
-						})
+					if equal, simple := utils.IsEqualSimpleSlices(beforeSlice, afterSlice); simple {
+						if !equal {
+							diffs = append(diffs, shared.Difference{
+								Field:  fullKey,
+								Before: beforeSlice,
+								After:  afterSlice,
+							})
+						}
 					}
 				} else {
 					// Если срезы содержат сложные типы, сравниваем поэлементно
