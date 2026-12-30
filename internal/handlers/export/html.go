@@ -116,7 +116,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	cancelBar := bar.Start(context.Background())
 
 	tasks := make(chan task)
-	fields := make([]FieldSummary, 0, len(fieldMap))
+	results := make([]FieldSummary, 0, len(fieldMap))
 	errCh := make(chan error, 1)
 	var (
 		mu      sync.Mutex
@@ -150,7 +150,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 				}
 				mu.Lock()
 				// Добавляем запись для главной страницы, ссылка указывает на подпапку details
-				fields = append(fields, FieldSummary{
+				results = append(results, FieldSummary{
 					Field:      task.field,
 					Action:     aggregateAction(task.records),
 					Changes:    uint64(len(task.records)),
@@ -172,8 +172,8 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	}
 
 	// Сортируем поля по имени
-	sort.Slice(fields, func(i, j int) bool {
-		return fields[i].Field < fields[j].Field
+	sort.Slice(results, func(i, j int) bool {
+		return results[i].Field < results[j].Field
 	})
 
 	// Считаем общую статистику
@@ -189,7 +189,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 		TotalFiles:   uint(len(comparisons)),
 		ChangedFiles: changedFiles,
 		Missings:     missing,
-		Fields:       fields,
+		Fields:       results,
 	}
 	mainPath := filepath.Join(folderName, "regress.html")
 	if err := writeMainPage(mainTpl, mainPath, data); err != nil {
