@@ -18,7 +18,7 @@ help:
 	@echo "  make doc            - Add documentation"
 	@echo "  make run            - Run program"
 	@echo "  make build          - Build program"
-	@echo "  make clean          - Clean project"
+	@echo "  make clear          - Clean project"
 
 vendor:
 	go mod tidy
