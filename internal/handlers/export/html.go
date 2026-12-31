@@ -60,6 +60,22 @@ type task struct {
 	records []FieldFileInfo
 }
 
+var mainTpl, fieldTpl *template.Template
+
+func init() {
+	var err error
+
+	// Шаблоны парсим один раз - они общие для всех страниц.
+	mainTpl, err = template.New("main").Parse(mainTemplate)
+	if err != nil {
+		panic(err)
+	}
+	fieldTpl, err = template.New("field").Parse(fieldTemplate)
+	if err != nil {
+		panic(err)
+	}
+}
+
 // HTML создаёт папку с HTML-отчётами о регрессе
 func HTML(comparisons []shared.Comparison, folderName string) error {
 	// Создаём папку для регресса
@@ -100,16 +116,6 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 				After:    diff.After,
 			})
 		}
-	}
-
-	// Шаблоны парсим один раз - они общие для всех страниц.
-	mainTpl, err := template.New("main").Parse(mainTemplate)
-	if err != nil {
-		return err
-	}
-	fieldTpl, err := template.New("field").Parse(fieldTemplate)
-	if err != nil {
-		return err
 	}
 
 	bar := progress.New(time.Second, "🧾 HTML:", 50, uint64(len(fieldMap)), true, true, false)
