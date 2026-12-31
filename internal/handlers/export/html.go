@@ -327,9 +327,9 @@ func aggregateAction(records []FieldFileInfo) action {
 	hasDel, hasAdd, hasChange := false, false, false
 	for _, r := range records {
 		switch r.Action {
-		case "del":
+		case del:
 			hasDel = true
-		case "add":
+		case add:
 			hasAdd = true
 		default:
 			hasChange = true
