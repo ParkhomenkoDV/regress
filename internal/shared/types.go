@@ -4,9 +4,11 @@ import "regress/internal/utils"
 
 // Difference описывает одно различие
 type Difference struct {
-	Before any    `doc:"Значение до"`
-	After  any    `doc:"Значение после"`
-	Field  string `doc:"Поле"`
+	Before       any    `doc:"Значение до"`
+	After        any    `doc:"Значение после"`
+	Field        string `doc:"Поле"`
+	ExistsBefore bool   `doc:"Существование до"`
+	ExistsAfter  bool   `doc:"Существование после"`
 }
 
 // Equal сообщает, что значения поля до и после совпадают

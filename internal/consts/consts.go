@@ -1,6 +1,9 @@
 package consts
 
-const JSONExtension = ".json"
+const (
+	JSONExtension = ".json"
+	HTMLExtension = ".html"
+)
 
 const (
 	Before = "before"

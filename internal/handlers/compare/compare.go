@@ -182,22 +182,24 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 			fullKey = prefix + "." + key
 		}
 
-		beforeVal, beforeExists := before[key]
-		afterVal, afterExists := after[key]
+		beforeVal, existsBefore := before[key]
+		afterVal, existsAfter := after[key]
 
 		switch {
-		case beforeExists && !afterExists:
+		case existsBefore && !existsAfter:
 			diffs = append(diffs, shared.Difference{
-				Field:  fullKey,
-				Before: beforeVal,
-				After:  nil,
+				Field:        fullKey,
+				Before:       beforeVal,
+				After:        nil,
+				ExistsBefore: true,
 			})
 
-		case !beforeExists && afterExists:
+		case !existsBefore && existsAfter:
 			diffs = append(diffs, shared.Difference{
-				Field:  fullKey,
-				Before: nil,
-				After:  afterVal,
+				Field:       fullKey,
+				Before:      nil,
+				After:       afterVal,
+				ExistsAfter: true,
 			})
 
 		default:
@@ -218,9 +220,11 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 				if simple {
 					// Простой срез целиком попадает в отчет и совпавшим и с различиями
 					diffs = append(diffs, shared.Difference{
-						Field:  fullKey,
-						Before: beforeSlice,
-						After:  afterSlice,
+						Field:        fullKey,
+						Before:       beforeSlice,
+						After:        afterSlice,
+						ExistsBefore: existsBefore,
+						ExistsAfter:  existsAfter,
 					})
 				} else {
 					// Если срезы содержат сложные типы, сравниваем поэлементно
@@ -245,15 +249,17 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 
 						if beforeElemExists && !afterElemExists {
 							diffs = append(diffs, shared.Difference{
-								Field:  elementKey,
-								Before: beforeElem,
-								After:  nil,
+								Field:        elementKey,
+								Before:       beforeElem,
+								After:        nil,
+								ExistsBefore: true,
 							})
 						} else if !beforeElemExists && afterElemExists {
 							diffs = append(diffs, shared.Difference{
-								Field:  elementKey,
-								Before: nil,
-								After:  afterElem,
+								Field:       elementKey,
+								Before:      nil,
+								After:       afterElem,
+								ExistsAfter: true,
 							})
 						} else {
 							// Рекурсивно сравниваем элементы если они сложные
@@ -270,9 +276,11 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 								diffs = append(diffs, nestedDiffs...)
 							} else {
 								diffs = append(diffs, shared.Difference{
-									Field:  elementKey,
-									Before: beforeElem,
-									After:  afterElem,
+									Field:        elementKey,
+									Before:       beforeElem,
+									After:        afterElem,
+									ExistsBefore: existsBefore,
+									ExistsAfter:  existsAfter,
 								})
 							}
 						}
@@ -281,9 +289,11 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 			} else {
 				// Все остальные попадают в отчет и с совпадением и без
 				diffs = append(diffs, shared.Difference{
-					Field:  fullKey,
-					Before: beforeVal,
-					After:  afterVal,
+					Field:        fullKey,
+					Before:       beforeVal,
+					After:        afterVal,
+					ExistsBefore: existsBefore,
+					ExistsAfter:  existsAfter,
 				})
 			}
 		}

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"hash/fnv"
 	"html/template"
 	"os"
 	"path/filepath"
@@ -215,7 +216,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 			continue
 		}
 		for _, diff := range comparison.Differences {
-			action := getAction(diff.Before, diff.After)
+			action := getAction(diff)
 			if action == consts.Equal {
 				if seenEqual[diff.Field] {
 					continue
@@ -264,8 +265,8 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 				slices.SortFunc(task.records, func(a, b FieldFileInfo) int {
 					return strings.Compare(a.FileName, b.FileName)
 				})
-				detailFileName := sanitizeFileName(task.field) + ".html"
-				detailPath := filepath.Join(detailsDir, detailFileName)
+				page := getPage(task.field)
+				detailPath := filepath.Join(detailsDir, page)
 				if err := writeFieldPage(fieldTpl, detailPath, task.field, task.records); err != nil {
 					select {
 					case errCh <- fmt.Errorf("ошибка создания страницы для поля %s: %w", task.field, err):
@@ -279,7 +280,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 					Field:      task.field,
 					Action:     aggregateAction(task.records),
 					Changes:    countNotEqual(task.records),
-					DetailLink: "details/" + detailFileName, // относительный путь от regress.html
+					DetailLink: "details/" + page, // относительный путь от regress.html
 				}
 				bar.Add(1)
 			}
@@ -330,13 +331,13 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 }
 
 // getAction определяет тип изменения по значениям до и после
-func getAction(before, after any) consts.Action {
+func getAction(d shared.Difference) consts.Action {
 	switch {
-	case before == nil && after != nil:
-		return consts.Add
-	case before != nil && after == nil:
+	case d.ExistsBefore && !d.ExistsAfter:
 		return consts.Del
-	case utils.IsEqual(before, after):
+	case !d.ExistsBefore && d.ExistsAfter:
+		return consts.Add
+	case utils.IsEqual(d.Before, d.After):
 		return consts.Equal
 	default:
 		return consts.Change
@@ -351,6 +352,18 @@ func countNotEqual(records []FieldFileInfo) (count uint64) {
 		}
 	}
 	return count
+}
+
+// getPage возвращает имя файла деталей для поля.
+// Разные поля могут стать одинаковыми после санитарии. В данных случаях добаляем хэш.
+func getPage(field string) string {
+	clean := sanitizeFileName(field)
+	if clean == field {
+		return clean + consts.HTMLExtension
+	}
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(field))
+	return fmt.Sprintf("%s_%08x.html", clean, h.Sum32())
 }
 
 // aggregateAction определяет общее действие для поля.

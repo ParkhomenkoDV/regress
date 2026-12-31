@@ -159,6 +159,79 @@ func TestFindDifferences(t *testing.T) {
 	}
 }
 
+// TestFindDifferencesExistenceFlags проверяет, что findDifferences различает
+// «ключа нет» и «значение null». Без флага gotExistence в отчёте пришёл бы
+// «было null, стало 5» за добавление поля и «было 5, стало null» за удаление значения.
+func TestFindDifferencesExistenceFlags(t *testing.T) {
+	tests := []struct {
+		before           storage.DB
+		after            storage.DB
+		name             string
+		wantExistsBefore bool
+		wantExistsAfter  bool
+	}{
+		{
+			name:             "null в обеих сторонах",
+			before:           storage.DB{"a": nil},
+			after:            storage.DB{"a": nil},
+			wantExistsBefore: true,
+			wantExistsAfter:  true,
+		},
+		{
+			name:             "значение становится null",
+			before:           storage.DB{"a": 1},
+			after:            storage.DB{"a": nil},
+			wantExistsBefore: true,
+			wantExistsAfter:  true,
+		},
+		{
+			name:             "null становится значением",
+			before:           storage.DB{"a": nil},
+			after:            storage.DB{"a": 1},
+			wantExistsBefore: true,
+			wantExistsAfter:  true,
+		},
+		{
+			name:             "ключа нет в before",
+			before:           storage.DB{},
+			after:            storage.DB{"a": nil},
+			wantExistsBefore: false,
+			wantExistsAfter:  true,
+		},
+		{
+			name:             "ключа нет в after",
+			before:           storage.DB{"a": nil},
+			after:            storage.DB{},
+			wantExistsBefore: true,
+			wantExistsAfter:  false,
+		},
+		{
+			name:             "лишний элемент среза",
+			before:           storage.DB{"a": []any{nil}},
+			after:            storage.DB{"a": []any{1}},
+			wantExistsBefore: true,
+			wantExistsAfter:  true,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := findDifferences(test.before, test.after, "")
+			if len(got) == 0 {
+				t.Fatal("ожидалось хотя бы одно различие")
+			}
+			for _, diff := range got {
+				if diff.ExistsBefore != test.wantExistsBefore {
+					t.Errorf("поле %s: BeforeExists = %v, want %v", diff.Field, diff.ExistsBefore, test.wantExistsBefore)
+				}
+				if diff.ExistsAfter != test.wantExistsAfter {
+					t.Errorf("поле %s: AfterExists = %v, want %v", diff.Field, diff.ExistsAfter, test.wantExistsAfter)
+				}
+			}
+		})
+	}
+}
+
 // TestJSONs проверяет контракт верхнего уровня: все входные файлы попадают в результат,
 // // отмена контекста не приводит к зависанию или потере результата.
 func TestJSONs(t *testing.T) {
