@@ -3,6 +3,7 @@ package read
 import (
 	"os"
 	"path/filepath"
+	"regress/internal/consts"
 	"regress/internal/storage"
 	"strings"
 
@@ -23,7 +24,7 @@ func JSONFiles(dir string) (map[string]string, error) {
 		}
 		name := entry.Name()
 		// регистронезависимая проверка расширения .json
-		if strings.HasSuffix(strings.ToLower(name), ".json") {
+		if strings.HasSuffix(strings.ToLower(name), consts.JSONExtension) {
 			files[name] = filepath.Join(dir, name)
 		}
 	}

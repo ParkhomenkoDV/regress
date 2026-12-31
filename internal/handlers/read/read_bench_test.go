@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regress/internal/consts"
 	"testing"
 )
 
@@ -12,7 +13,7 @@ func BenchmarkJSONFiles(b *testing.B) {
 	tmpDir := b.TempDir()
 	// Создаём 1000 файлов, из которых половина .json
 	for i := range 1_000 {
-		ext := ".json"
+		ext := consts.JSONExtension
 		if i%2 == 0 {
 			ext = ".txt"
 		}
