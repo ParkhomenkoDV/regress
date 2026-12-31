@@ -9,6 +9,8 @@ import (
 	excel "github.com/xuri/excelize/v2"
 )
 
+const sheet1 = "Sheet1"
+
 func Excel(comparisons []shared.Comparison, fileName string) error {
 	f := excel.NewFile() // Создаем новый Excel файл
 
@@ -27,15 +29,15 @@ func Excel(comparisons []shared.Comparison, fileName string) error {
 	}
 
 	// Создаем заголовки
-	headers := []string{"FileName", "ExistsInBoth"}
+	headers := make([]string, 0, 2+2*len(fields))
+	headers = append(headers, "FileName", "ExistsInBoth")
 	for _, field := range fields {
 		headers = append(headers, field+"_"+before, field+"_"+after)
 	}
 
 	// Записываем заголовки в первую строку
-	for col, header := range headers {
-		cell, _ := excel.CoordinatesToCellName(col+1, 1)
-		f.SetCellValue("Sheet1", cell, header)
+	if err := f.SetSheetRow(sheet1, "A1", &headers); err != nil {
+		return err
 	}
 
 	bar := progress.New(time.Second, "♻️ Excel:", 50, uint64(len(comparisons)), true, true, false)
@@ -49,35 +51,26 @@ func Excel(comparisons []shared.Comparison, fileName string) error {
 			diffMap[diff.Field] = diff
 		}
 
-		// Заполняем ячейки
-		col := 1
-
-		// FileName
-		cell, _ := excel.CoordinatesToCellName(col, row+2)
-		f.SetCellValue("Sheet1", cell, comparison.FileName)
-		col++
-
-		// ExistsInBoth
-		cell, _ = excel.CoordinatesToCellName(col, row+2)
-		f.SetCellValue("Sheet1", cell, comparison.ExistsInBoth())
-		col++
-
-		// Данные для каждого поля
+		// Собираем строку целиком: FileName, ExistsInBoth, затем пары Before/After по каждому полю
+		rowData := make([]any, 0, len(headers))
+		rowData = append(rowData, comparison.FileName, comparison.ExistsInBoth())
 		for _, field := range fields {
 			if diff, exists := diffMap[field]; exists {
-				// Before значение
-				cell, _ = excel.CoordinatesToCellName(col, row+2)
-				f.SetCellValue("Sheet1", cell, diff.Before)
-				col++
-
-				// After значение
-				cell, _ = excel.CoordinatesToCellName(col, row+2)
-				f.SetCellValue("Sheet1", cell, diff.After)
-				col++
+				rowData = append(rowData, diff.Before, diff.After)
 			} else {
-				// Если поля нет в различиях, оставляем пустые ячейки
-				col += 2
+				// если поля нет в различиях, то оставляем пустые ячейки
+				rowData = append(rowData, nil, nil)
 			}
+		}
+
+		startCell, err := excel.CoordinatesToCellName(1, row+2)
+		if err != nil {
+			cancelBar()
+			return err
+		}
+		if err := f.SetSheetRow(sheet1, startCell, &rowData); err != nil {
+			cancelBar()
+			return err
 		}
 		bar.Add(1)
 	}
@@ -85,7 +78,13 @@ func Excel(comparisons []shared.Comparison, fileName string) error {
 
 	// Настраиваем ширину колонок для лучшего отображения
 	for i := 1; i <= len(headers); i++ {
-		f.SetColWidth("Sheet1", string(rune('A'+i-1)), string(rune('A'+i-1)), 20)
+		col, err := excel.ColumnNumberToName(i)
+		if err != nil {
+			return nil
+		}
+		if err := f.SetColWidth(sheet1, col, col, 20); err != nil {
+			return err
+		}
 	}
 
 	// Записываем форматирование для заголовков
@@ -102,8 +101,13 @@ func Excel(comparisons []shared.Comparison, fileName string) error {
 
 	// Применяем стиль к заголовкам
 	for i := 1; i <= len(headers); i++ {
-		cell, _ := excel.CoordinatesToCellName(i, 1)
-		f.SetCellStyle("Sheet1", cell, cell, style)
+		cell, err := excel.CoordinatesToCellName(i, 1)
+		if err != nil {
+			return err
+		}
+		if err := f.SetCellStyle(sheet1, cell, cell, style); err != nil {
+			return err
+		}
 	}
 
 	// Сохраняем файл
