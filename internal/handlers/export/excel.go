@@ -2,8 +2,10 @@ package export
 
 import (
 	"context"
+	"fmt"
 	"regress/internal/consts"
 	"regress/internal/shared"
+	"slices"
 	"time"
 
 	"github.com/ParkhomenkoDV/Go/pkg/progress"
@@ -27,6 +29,11 @@ func Excel(comparisons []shared.Comparison, fileName string) error {
 	fields := make([]string, 0, len(fieldSet))
 	for field := range fieldSet {
 		fields = append(fields, field)
+	}
+	slices.Sort(fields)
+
+	if maxColumns := 2 + 2*len(fields); maxColumns > excel.MaxColumns {
+		return fmt.Errorf("полей %d, требуется %d колонок, Excel может вместить только %d", len(fields), maxColumns, excel.MaxColumns)
 	}
 
 	// Создаем заголовки
