@@ -260,11 +260,6 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	for range workers {
 		wg.Go(func() {
 			for task := range tasks {
-				// Итерация по map дает случайный порядок ключей
-				// без сортировки строки детальной страницы менялись бы местами между прогонами
-				slices.SortFunc(task.records, func(a, b FieldFileInfo) int {
-					return strings.Compare(a.FileName, b.FileName)
-				})
 				page := getPage(task.field)
 				detailPath := filepath.Join(detailsDir, page)
 				if err := writeFieldPage(fieldTpl, detailPath, task.field, task.records); err != nil {
