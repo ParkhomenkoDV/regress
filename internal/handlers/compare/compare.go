@@ -213,16 +213,15 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 				afterSlice, _ := afterVal.([]any)
 
 				// Проверяем, содержит ли срез только простые типы
-				equal, simple := utils.IsEqualSimpleSlices(beforeSlice, afterSlice)
+				_, simple := utils.IsEqualSimpleSlices(beforeSlice, afterSlice)
 
 				if simple {
-					if !equal {
-						diffs = append(diffs, shared.Difference{
-							Field:  fullKey,
-							Before: beforeSlice,
-							After:  afterSlice,
-						})
-					}
+					// Простой срез целиком попадает в отчет и совпавшим и с различиями
+					diffs = append(diffs, shared.Difference{
+						Field:  fullKey,
+						Before: beforeSlice,
+						After:  afterSlice,
+					})
 				} else {
 					// Если срезы содержат сложные типы, сравниваем поэлементно
 					// Сравниваем по максимальной длине
@@ -256,7 +255,7 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 								Before: nil,
 								After:  afterElem,
 							})
-						} else if !utils.IsEqual(beforeElem, afterElem) {
+						} else {
 							// Рекурсивно сравниваем элементы если они сложные
 							if utils.IsMap(beforeElem) && utils.IsMap(afterElem) {
 								beforeMap, _ := beforeElem.(map[string]any)
@@ -279,8 +278,8 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 						}
 					}
 				}
-			} else if !utils.IsEqual(beforeVal, afterVal) {
-				// Для всех остальных типов используем isEqual
+			} else {
+				// Все остальные попадают в отчет и с совпадением и без
 				diffs = append(diffs, shared.Difference{
 					Field:  fullKey,
 					Before: beforeVal,

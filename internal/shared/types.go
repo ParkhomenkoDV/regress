@@ -1,10 +1,17 @@
 package shared
 
+import "regress/internal/utils"
+
 // Difference описывает одно различие
 type Difference struct {
 	Before any    `doc:"Значение до"`
 	After  any    `doc:"Значение после"`
 	Field  string `doc:"Поле"`
+}
+
+// Equal сообщает, что значения поля до и после совпадают
+func (d *Difference) Equal() bool {
+	return utils.IsEqual(d.Before, d.After)
 }
 
 // Comparison содержит сравнение одного файла

@@ -73,7 +73,8 @@ func TestDiff(t *testing.T) {
 		{
 			name: "mixed",
 			comparisons: []shared.Comparison{
-				{FileName: "keep1", ExistsBefore: true, ExistsAfter: true, Differences: []shared.Difference{{}}},
+				{FileName: "drop1", ExistsBefore: true, ExistsAfter: true, Differences: []shared.Difference{{}}},
+				{FileName: "keep1", ExistsBefore: true, ExistsAfter: true, Differences: []shared.Difference{{Field: "a", Before: 1, After: 2}}},
 				{FileName: "skip1", ExistsBefore: true, ExistsAfter: true, Differences: []shared.Difference{}},
 				{FileName: "keep2", ExistsBefore: false, ExistsAfter: true, Differences: []shared.Difference{}},
 				{FileName: "keep3", ExistsBefore: true, ExistsAfter: false, Differences: []shared.Difference{}},

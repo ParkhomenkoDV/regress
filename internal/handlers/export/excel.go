@@ -2,6 +2,7 @@ package export
 
 import (
 	"context"
+	"regress/internal/consts"
 	"regress/internal/shared"
 	"time"
 
@@ -32,7 +33,7 @@ func Excel(comparisons []shared.Comparison, fileName string) error {
 	headers := make([]string, 0, 2+2*len(fields))
 	headers = append(headers, "FileName", "ExistsInBoth")
 	for _, field := range fields {
-		headers = append(headers, field+"_"+before, field+"_"+after)
+		headers = append(headers, field+"_"+consts.Before, field+"_"+consts.After)
 	}
 
 	// Записываем заголовки в первую строку

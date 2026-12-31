@@ -9,6 +9,7 @@ import (
 	"regress/internal/shared"
 	"regress/internal/storage"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -46,7 +47,10 @@ func TestFindDifferences(t *testing.T) {
 			name:   "идентичные",
 			before: storage.DB{"a": 1, "b": "x"},
 			after:  storage.DB{"a": 1, "b": "x"},
-			want:   []shared.Difference{},
+			want: []shared.Difference{
+				{Field: "a", Before: 1, After: 1},
+				{Field: "b", Before: "x", After: "x"},
+			},
 		},
 		{
 			name:   "изменение простого поля",
@@ -60,13 +64,16 @@ func TestFindDifferences(t *testing.T) {
 			name:   "число разных типов равно",
 			before: storage.DB{"a": 1},
 			after:  storage.DB{"a": float64(1)},
-			want:   []shared.Difference{},
+			want: []shared.Difference{
+				{Field: "a", Before: 1, After: float64(1)},
+			},
 		},
 		{
 			name:   "вложенные карты",
 			before: storage.DB{"u": map[string]any{"name": "a", "age": 1}},
 			after:  storage.DB{"u": map[string]any{"name": "a", "age": 2}},
 			want: []shared.Difference{
+				{Field: "u.name", Before: "a", After: "a"},
 				{Field: "u.age", Before: 1, After: 2},
 			},
 		},
@@ -82,7 +89,9 @@ func TestFindDifferences(t *testing.T) {
 			name:   "простые срезы равны",
 			before: storage.DB{"a": []any{1, 2, 3}},
 			after:  storage.DB{"a": []any{1, 2, 3}},
-			want:   []shared.Difference{},
+			want: []shared.Difference{
+				{Field: "a", Before: []any{1, 2, 3}, After: []any{1, 2, 3}},
+			},
 		},
 		{
 			name:   "простые срезы разные — целиком",
@@ -138,11 +147,13 @@ func TestFindDifferences(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := findDifferences(tt.before, tt.after, "")
-			if !slices.EqualFunc(got, tt.want, sameDifference) {
-				t.Errorf("findDifferences() = %+v, want %+v", got, tt.want)
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := findDifferences(test.before, test.after, "")
+			slices.SortFunc(got, func(a, b shared.Difference) int { return strings.Compare(a.Field, b.Field) })
+			slices.SortFunc(test.want, func(a, b shared.Difference) int { return strings.Compare(a.Field, b.Field) })
+			if !slices.EqualFunc(got, test.want, sameDifference) {
+				t.Errorf("findDifferences() = %+v, want %+v", got, test.want)
 			}
 		})
 	}
@@ -177,9 +188,6 @@ func TestJSONs(t *testing.T) {
 		pair := byName["pair.json"]
 		if !pair.ExistsInBoth() {
 			t.Error("pair.json: ExistsInBoth() = false")
-		}
-		if len(pair.Differences) != 1 || pair.Differences[0].Field != "a" {
-			t.Errorf("pair.json: различия = %+v, want одно поле \"a\"", pair.Differences)
 		}
 
 		// Файлы, отсутствующие с одной стороны, помечаются флагами существования.

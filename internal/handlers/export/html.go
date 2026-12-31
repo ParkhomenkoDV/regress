@@ -13,7 +13,9 @@ import (
 	"sync"
 	"time"
 
+	"regress/internal/consts"
 	"regress/internal/shared"
+	"regress/internal/utils"
 
 	"github.com/ParkhomenkoDV/Go/pkg/progress"
 )
@@ -35,6 +37,7 @@ const mainTemplate = `
         .action-change { color: #0066cc; }
         .action-add { color: #008000; }
         .action-del { color: #cc0000; }
+		.action-equal { color: #333; }
         .stat-number { color: #0066cc; }
     </style>
 </head>
@@ -93,6 +96,7 @@ const fieldTemplate = `
         .action-change { color: #0066cc; }
         .action-add { color: #008000; }
         .action-del { color: #cc0000; }
+		.action-equal { color: #333; }
         .back { margin-bottom: 20px; }
     </style>
 </head>
@@ -106,9 +110,15 @@ const fieldTemplate = `
         <tbody>
         {{range .Records}}
         <tr>
+			{{if eq (printf "%s" .Action) "equal"}}
+			<td>Все файлы</td>
+			<td>{{.Before}}</td>
+			<td>{{.Before}}</td>
+			{{else}}
             <td>{{.FileName}}</td>
             <td>{{.Before}}</td>
             <td>{{.After}}</td>
+			{{end}}
             <td><span class="action-{{.Action}}">{{.Action}}</span></td>
         </tr>
         {{end}}
@@ -142,7 +152,7 @@ type Missing struct {
 // FieldSummary используется для строки таблицы на главной странице
 type FieldSummary struct {
 	Field      string
-	Action     action
+	Action     consts.Action
 	DetailLink string
 	Changes    uint64
 }
@@ -152,7 +162,7 @@ type FieldFileInfo struct {
 	Before   any
 	After    any
 	FileName string
-	Action   action
+	Action   consts.Action
 }
 
 // FieldDetail используется для страницы конкретного поля
@@ -188,7 +198,8 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	}
 
 	// Собираем данные по полям
-	fieldMap := make(map[string][]FieldFileInfo, len(comparisons)) // field: список изменений
+	fieldMap := make(map[string][]FieldFileInfo, len(comparisons)) // field: список записей
+	seenEqual := make(map[string]bool)
 	missing := make([]Missing, 0, len(comparisons))
 
 	for _, comparison := range comparisons {
@@ -196,18 +207,21 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 			// Файл отсутствует в одной из сторон – добавляем в missing (без информации о полях)
 			side := "unknown"
 			if comparison.ExistsBefore && !comparison.ExistsAfter {
-				side = before
+				side = consts.Before
 			} else if !comparison.ExistsBefore && comparison.ExistsAfter {
-				side = after
+				side = consts.After
 			}
 			missing = append(missing, Missing{FileName: comparison.FileName, Side: side})
 			continue
 		}
-		if len(comparison.Differences) == 0 { // нет изменений
-			continue
-		}
 		for _, diff := range comparison.Differences {
 			action := getAction(diff.Before, diff.After)
+			if action == consts.Equal {
+				if seenEqual[diff.Field] {
+					continue
+				}
+				seenEqual[diff.Field] = true
+			}
 			fieldMap[diff.Field] = append(fieldMap[diff.Field], FieldFileInfo{
 				FileName: comparison.FileName,
 				Action:   action,
@@ -227,6 +241,11 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 		defer close(tasks) // Закрываем смену
 
 		for field, records := range fieldMap {
+			// Итерация по map дает случайный порядок ключей
+			// без сортировки строки детальной страницы менялись бы местами между прогонами
+			slices.SortFunc(records, func(a, b FieldFileInfo) int {
+				return strings.Compare(a.FileName, b.FileName)
+			})
 			tasks <- task{field: field, records: records}
 		}
 	}()
@@ -259,7 +278,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 				results <- FieldSummary{
 					Field:      task.field,
 					Action:     aggregateAction(task.records),
-					Changes:    uint64(len(task.records)),
+					Changes:    countNotEqual(task.records),
 					DetailLink: "details/" + detailFileName, // относительный путь от regress.html
 				}
 				bar.Add(1)
@@ -311,40 +330,52 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 }
 
 // getAction определяет тип изменения по значениям до и после
-func getAction(before, after any) action {
+func getAction(before, after any) consts.Action {
 	switch {
 	case before == nil && after != nil:
-		return add
+		return consts.Add
 	case before != nil && after == nil:
-		return del
+		return consts.Del
+	case utils.IsEqual(before, after):
+		return consts.Equal
 	default:
-		return change
+		return consts.Change
 	}
 }
 
-// aggregateAction определяет общее действие для поля (приоритет: del > add > change)
-func aggregateAction(records []FieldFileInfo) action {
+// countNotEqual считает файлы, где поля не совпадают.
+func countNotEqual(records []FieldFileInfo) (count uint64) {
+	for _, r := range records {
+		if r.Action != consts.Equal {
+			count++
+		}
+	}
+	return count
+}
+
+// aggregateAction определяет общее действие для поля.
+func aggregateAction(records []FieldFileInfo) consts.Action {
 	hasDel, hasAdd, hasChange := false, false, false
 	for _, r := range records {
 		switch r.Action {
-		case del:
+		case consts.Del:
 			hasDel = true
-		case add:
+		case consts.Add:
 			hasAdd = true
-		default:
+		case consts.Change:
 			hasChange = true
 		}
 	}
-	if hasDel {
-		return del
+	switch {
+	case hasDel:
+		return consts.Del
+	case hasAdd:
+		return consts.Add
+	case hasChange:
+		return consts.Change
+	default:
+		return consts.Equal
 	}
-	if hasAdd {
-		return add
-	}
-	if hasChange {
-		return change
-	}
-	return ""
 }
 
 // sanitizeFileName заменяет небезопасные символы на '_'
