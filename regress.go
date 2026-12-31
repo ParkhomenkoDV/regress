@@ -72,22 +72,21 @@ func main() {
 	fmt.Printf("[%v] Экспорт в html...\n", time.Now().Format(time.DateTime))
 	err = export.HTML(comparisons, folder)
 	if err != nil {
-		fmt.Printf("ошибка экспорта в html: %v", err)
-		return
+		fmt.Printf("ошибка экспорта в html: %v\n", err)
+		os.Exit(1)
 	}
 
 	fmt.Printf("[%v] Экспорт в excel...\n", time.Now().Format(time.DateTime))
 	err = export.Excel(comparisons, path.Join(folder, "comparison.xlsx"))
 	if err != nil {
-		fmt.Printf("ошибка экспорта в excel: %v", err)
-		return
+		fmt.Printf("ошибка экспорта в excel: %v\n", err)
+		os.Exit(1)
 	}
 
 	fmt.Printf("[%v] Готово!\n", time.Now().Format(time.DateTime))
 }
 
-func countChanged(comparisons []shared.Comparison) int {
-	count := 0
+func countChanged(comparisons []shared.Comparison) (count int) {
 	for _, comparison := range comparisons {
 		if comparison.ExistsInBoth() && len(comparison.Differences) > 0 {
 			count++

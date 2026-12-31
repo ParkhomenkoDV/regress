@@ -78,12 +78,16 @@ func Excel(comparisons []shared.Comparison, fileName string) error {
 	cancelBar()
 
 	// Настраиваем ширину колонок для лучшего отображения
-	for i := 1; i <= len(headers); i++ {
-		col, err := excel.ColumnNumberToName(i)
+	if len(headers) > 0 {
+		first, err := excel.ColumnNumberToName(1)
 		if err != nil {
-			return nil
+			return err
 		}
-		if err := f.SetColWidth(sheet1, col, col, 20); err != nil {
+		last, err := excel.ColumnNumberToName(len(headers))
+		if err != nil {
+			return err
+		}
+		if err := f.SetColWidth(sheet1, first, last, 20); err != nil {
 			return err
 		}
 	}
