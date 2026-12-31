@@ -3,6 +3,7 @@ package config
 import (
 	"flag"
 	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 )
@@ -180,6 +181,16 @@ func TestNew_ValidationErrors(t *testing.T) {
 		{
 			name:    "пустые обе",
 			args:    []string{"cmd", "-before", "", "-after", ""},
+			wantErr: true,
+		},
+		{
+			name:    "Before не существует",
+			args:    []string{"cmd", "-before", filepath.Join(tmpBefore, "nope"), "-after", tmpAfter},
+			wantErr: true,
+		},
+		{
+			name:    "After не существует",
+			args:    []string{"cmd", "-before", tmpAfter, "-after", filepath.Join(tmpAfter, "nope")},
 			wantErr: true,
 		},
 		{
