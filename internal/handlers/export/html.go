@@ -232,7 +232,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 		}
 	}
 
-	bar := progress.New(time.Second, "🧾 HTML:", 50, uint64(len(fieldMap)), true, true, false)
+	bar := progress.New(time.Second, "🧾 HTML:", 30, uint64(len(fieldMap)), true, true, false)
 	cancelBar := bar.Start(context.Background())
 
 	workers := min(runtime.NumCPU(), len(fieldMap))

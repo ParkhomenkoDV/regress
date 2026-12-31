@@ -41,7 +41,7 @@ func JSONs(ctx context.Context, filesBefore, filesAfter map[string]string, worke
 		}
 	}
 
-	bar := progress.New(time.Second, "🕵️‍♂️ Comparing:", 50, uint64(len(allFiles)), true, true, false)
+	bar := progress.New(time.Second, "🕵️‍♂️ Comparing:", 30, uint64(len(allFiles)), true, true, false)
 	cancelBar := bar.Start(context.Background())
 
 	tasks := make(chan task, len(allFiles)) // канал задач

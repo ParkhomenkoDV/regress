@@ -48,7 +48,7 @@ func Excel(comparisons []shared.Comparison, fileName string) error {
 		return err
 	}
 
-	bar := progress.New(time.Second, "♻️ Excel:", 50, uint64(len(comparisons)), true, true, false)
+	bar := progress.New(time.Second, "♻️ Excel:", 30, uint64(len(comparisons)), true, true, false)
 	cancelBar := bar.Start(context.Background())
 
 	// Записываем данные
