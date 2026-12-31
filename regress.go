@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/signal"
 	"path"
-	"strings"
 	"syscall"
 	"time"
 
@@ -67,7 +66,7 @@ func main() {
 		comparisons = filter.Diff(comparisons)
 	}
 
-	folder := fmt.Sprintf("comparison_%s_%s_%s", path.Base(cfg.Before), path.Base(cfg.After), strings.ReplaceAll(time.Now().Format(time.DateTime), ":", "-"))
+	folder := fmt.Sprintf("comparison_%s_%s_%s", path.Base(cfg.Before), path.Base(cfg.After), time.Now().Format("2026-01-02_15-04-05"))
 
 	fmt.Printf("[%v] Экспорт в html...\n", time.Now().Format(time.DateTime))
 	err = export.HTML(comparisons, folder)
