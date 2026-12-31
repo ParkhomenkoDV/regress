@@ -61,22 +61,22 @@ func main() {
 
 	fmt.Printf("[%v] Файлов с изменениями/всего: %d/%d\n", time.Now().Format(time.DateTime), countChanged(comparisons), len(comparisons))
 
-	fmt.Printf("[%v] Экспорт в html...\n", time.Now().Format(time.DateTime))
+	// Фильтруем, если нужно показывать только изменения
+	if !cfg.ShowAll {
+		fmt.Printf("[%v] Фильтрация...\n", time.Now().Format(time.DateTime))
+		comparisons = filter.Diff(comparisons)
+	}
 
 	folder := fmt.Sprintf("comparison_%s_%s_%s", path.Base(cfg.Before), path.Base(cfg.After), strings.ReplaceAll(time.Now().Format(time.DateTime), ":", "-"))
 
+	fmt.Printf("[%v] Экспорт в html...\n", time.Now().Format(time.DateTime))
 	err = export.HTML(comparisons, folder)
 	if err != nil {
 		fmt.Printf("ошибка экспорта в html: %v", err)
 		return
 	}
 
-	if !cfg.ShowAll { // Фильтруем, если нужно показывать только изменения
-		comparisons = filter.Diff(comparisons)
-	}
-
 	fmt.Printf("[%v] Экспорт в excel...\n", time.Now().Format(time.DateTime))
-
 	err = export.Excel(comparisons, path.Join(folder, "comparison.xlsx"))
 	if err != nil {
 		fmt.Printf("ошибка экспорта в excel: %v", err)
