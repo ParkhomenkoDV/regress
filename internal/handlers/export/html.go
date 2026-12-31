@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"sort"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -135,9 +135,10 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	for range workers {
 		wg.Go(func() {
 			for task := range tasks {
-				// Сортируем записи по имени файла для стабильности
-				sort.Slice(task.records, func(i, j int) bool { // TODO: зачем?
-					return task.records[i].FileName < task.records[j].FileName
+				// Итерация по map дает случайный порядок ключей
+				// без сортировки строки детальной страницы менялись бы местами между прогонами
+				slices.SortFunc(task.records, func(a, b FieldFileInfo) int {
+					return strings.Compare(a.FileName, b.FileName)
 				})
 				detailFileName := sanitizeFileName(task.field) + ".html"
 				detailPath := filepath.Join(detailsDir, detailFileName)
@@ -173,8 +174,8 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	}
 
 	// Сортируем поля по имени
-	sort.Slice(results, func(i, j int) bool {
-		return results[i].Field < results[j].Field
+	slices.SortFunc(results, func(a, b FieldSummary) int {
+		return strings.Compare(a.Field, b.Field)
 	})
 
 	// Считаем общую статистику
