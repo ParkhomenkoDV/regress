@@ -51,29 +51,6 @@ func TestIsSlice(t *testing.T) {
 	}
 }
 
-func TestIsSimpleSlice(t *testing.T) {
-	tests := []struct {
-		name  string
-		slice []any
-		want  bool
-	}{
-		{"nil слайс", nil, true},
-		{"пустой слайс", []any{}, true},
-		{"только простые типы", []any{1, "a", true, 3.14, nil}, true},
-		{"содержит map", []any{1, map[string]any{"a": 1}}, false},
-		{"содержит slice", []any{1, []any{2}}, false},
-		{"содержит структуру", []any{1, struct{}{}}, false},
-		{"все числа разных типов", []any{int8(1), uint16(2), float32(3.0)}, true},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := IsSimpleSlice(tt.slice); got != tt.want {
-				t.Errorf("IsSimpleSlice(%v) = %v, want %v", tt.slice, got, tt.want)
-			}
-		})
-	}
-}
-
 func TestIsEqualSimpleSlices(t *testing.T) {
 	tests := []struct {
 		name       string

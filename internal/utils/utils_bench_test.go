@@ -22,26 +22,6 @@ func BenchmarkIsSlice(b *testing.B) {
 	}
 }
 
-func BenchmarkIsSimpleSlice(b *testing.B) {
-	testCases := []struct {
-		name  string
-		slice []any
-	}{
-		{"simple_int", []any{1, 2, 3, 4}},
-		{"simple_string", []any{"a", "b", "c"}},
-		{"mixed", []any{1, "test", map[string]any{"key": "value"}}},
-		{"large_simple", make([]any, 1000)},
-	}
-
-	for _, tc := range testCases {
-		b.Run(tc.name, func(b *testing.B) {
-			for i := 0; i < b.N; i++ {
-				utils.IsSimpleSlice(tc.slice)
-			}
-		})
-	}
-}
-
 func BenchmarkIsEqual(b *testing.B) {
 	testCases := []struct {
 		a    any

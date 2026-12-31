@@ -27,16 +27,6 @@ func IsSlice(v any) bool {
 	return ok
 }
 
-// IsSimpleSlice проверяет, содержит ли срез только простые типы
-func IsSimpleSlice(slice []any) bool {
-	for _, v := range slice {
-		if _, simple := isSimple(v); !simple {
-			return false
-		}
-	}
-	return true
-}
-
 // IsEqualSimpleSlices за один проход определяет, состоят ли оба среза из простых типов и равне ли один другому.
 func IsEqualSimpleSlices(a, b []any) (equal, simple bool) {
 	if a == nil || b == nil {
