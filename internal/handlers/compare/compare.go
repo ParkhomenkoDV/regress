@@ -41,19 +41,17 @@ func JSONs(ctx context.Context, filesBefore, filesAfter map[string]string, worke
 		}
 	}
 
-	tasks := make(chan task, len(allFiles)) // канал задач
+	bar := progress.New(time.Second, "🕵️‍♂️ Comparing:", 50, uint64(len(allFiles)), true, true, false)
+	cancelBar := bar.Start(context.Background())
 
-	// Заполняем очередь задач
-	go func() {
+	tasks := make(chan task, len(allFiles)) // канал задач
+	go func() {                             // Заполняем очередь задач
 		defer close(tasks) // Закрываем смену
 
 		for _, t := range allFiles {
 			tasks <- t
 		}
 	}()
-
-	bar := progress.New(time.Second, "🕵️‍♂️ Comparing:", 50, uint64(len(allFiles)), true, true, false)
-	cancelBar := bar.Start(context.Background())
 
 	var wg sync.WaitGroup                       // Счётчик рабочих
 	results := make(chan result, len(allFiles)) // канал результатов
@@ -228,12 +226,9 @@ func findDifferences(before, after storage.DB, prefix string) []shared.Differenc
 				} else {
 					// Если срезы содержат сложные типы, сравниваем поэлементно
 					// Сравниваем по максимальной длине
-					maxLen := len(beforeSlice)
-					if len(afterSlice) > maxLen {
-						maxLen = len(afterSlice)
-					}
+					maxLen := max(len(afterSlice), len(beforeSlice))
 
-					for i := 0; i < maxLen; i++ {
+					for i := range maxLen {
 						elementKey := fmt.Sprintf("%s[%d]", fullKey, i)
 
 						var beforeElem, afterElem any

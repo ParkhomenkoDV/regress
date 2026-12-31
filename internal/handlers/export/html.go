@@ -73,8 +73,8 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	}
 
 	// Собираем данные по полям
-	fieldMap := make(map[string][]FieldFileInfo) // field -> список изменений
-	var missing []Missing
+	fieldMap := make(map[string][]FieldFileInfo, len(comparisons)) // field: список изменений
+	missing := make([]Missing, 0, len(comparisons))
 
 	for _, comparison := range comparisons {
 		if !comparison.ExistsInBoth() {
@@ -115,27 +115,28 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	bar := progress.New(time.Second, "🧾 HTML:", 50, uint64(len(fieldMap)), true, true, false)
 	cancelBar := bar.Start(context.Background())
 
-	tasks := make(chan task)
+	tasks := make(chan task, len(fieldMap)) // канал задач
+	go func() {                             // Заполняем очередь задач
+		defer close(tasks) // Закрываем смену
+
+		for field, records := range fieldMap {
+			tasks <- task{field: field, records: records}
+		}
+	}()
+
 	results := make([]FieldSummary, 0, len(fieldMap))
 	errCh := make(chan error, 1)
 	var (
 		mu      sync.Mutex
-		wg, wgr sync.WaitGroup
+		wg      sync.WaitGroup
 		workers = min(runtime.NumCPU(), len(fieldMap))
 	)
-
-	wgr.Go(func() {
-		for field, records := range fieldMap {
-			tasks <- task{field: field, records: records}
-		}
-		close(tasks)
-	})
 
 	for range workers {
 		wg.Go(func() {
 			for task := range tasks {
 				// Сортируем записи по имени файла для стабильности
-				sort.Slice(task.records, func(i, j int) bool {
+				sort.Slice(task.records, func(i, j int) bool { // TODO: зачем?
 					return task.records[i].FileName < task.records[j].FileName
 				})
 				detailFileName := sanitizeFileName(task.field) + ".html"
