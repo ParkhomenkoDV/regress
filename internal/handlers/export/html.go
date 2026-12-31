@@ -207,7 +207,7 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 			continue
 		}
 		for _, diff := range comparison.Differences {
-			action := determineAction(diff.Before, diff.After)
+			action := getAction(diff.Before, diff.After)
 			fieldMap[diff.Field] = append(fieldMap[diff.Field], FieldFileInfo{
 				FileName: comparison.FileName,
 				Action:   action,
@@ -310,8 +310,8 @@ func HTML(comparisons []shared.Comparison, folderName string) error {
 	return nil
 }
 
-// determineAction определяет тип изменения по значениям до и после
-func determineAction(before, after any) action {
+// getAction определяет тип изменения по значениям до и после
+func getAction(before, after any) action {
 	switch {
 	case before == nil && after != nil:
 		return add
